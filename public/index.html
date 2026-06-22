@@ -77,12 +77,12 @@ p{text-wrap:pretty}
 .in .underline path,.no-js .underline path{stroke-dashoffset:0}
 
 /* ============================== CURSOR ============================== */
-.cursor{position:fixed;top:0;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;
-  z-index:var(--z-cursor);pointer-events:none;border:2px solid var(--terra);border-radius:50%;opacity:0;
-  transition:opacity .3s var(--ease),width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s var(--ease);
-  will-change:transform}
+.cursor{position:fixed;top:0;left:0;width:0;height:0;z-index:var(--z-cursor);pointer-events:none;opacity:0;
+  transition:opacity .3s var(--ease);will-change:transform}
+.cursor i{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:2px solid var(--terra);
+  border-radius:50%;transition:transform .25s var(--ease),background .25s var(--ease);will-change:transform}
 @media (hover:hover) and (pointer:fine){.cursor.on{opacity:.9}}
-.cursor.hot{width:44px;height:44px;margin:-22px 0 0 -22px;background:color-mix(in oklch, var(--terra) 16%, transparent)}
+.cursor.hot i{transform:scale(1.85);background:color-mix(in oklch, var(--terra) 14%, transparent)}
 @media (hover:none),(pointer:coarse){.cursor{display:none}}
 
 /* ============================== NAV ============================== */
@@ -260,7 +260,7 @@ section{padding-block:clamp(2.6rem,6vw,4.2rem)}
 .proj.big{grid-column:1/-1;flex-direction:row}
 .proj .top{padding:1.4rem 1.6rem;border-bottom:3px solid var(--ink);display:flex;align-items:center;
   justify-content:space-between;gap:1rem}
-.proj.big .top{border-bottom:none;border-right:3px solid var(--ink)}
+.proj.big .top{border-bottom:none;border-right:1.5px solid var(--ink)}
 .proj .tag-k{font-family:var(--f-hand);font-weight:600;font-size:1rem}
 .proj .no{font-family:var(--f-disp);font-size:1.6rem;opacity:.6}
 .p-terra .top{background:var(--terra);color:var(--cream)}
@@ -394,7 +394,7 @@ body::after{display:none}
 </style>
 </head>
 <body>
-<div class="cursor" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><i></i></div>
 
 <nav class="nav" id="nav">
   <a href="#top" class="brand">Carlos<b>Mora</b><span class="star">✺</span></a>
@@ -422,13 +422,6 @@ body::after{display:none}
     <a href="#projects" class="btn terra" data-i18n="hero.cta1">Ver proyectos
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <a href="#contact" class="btn ghost" data-i18n="hero.cta2">Contacto</a>
-    <span class="scroll-hint" data-i18n="hero.scroll">↓ sigue bajando</span>
-  </div>
-  <div class="stickers" id="stickers" aria-hidden="true">
-    <span class="sticker s1" data-i18n="sticker.1">remoto ✓</span>
-    <span class="sticker s2" data-i18n="sticker.2">Bogotá, CO</span>
-    <span class="sticker s3" data-i18n="sticker.3">LSTM · LLMs</span>
-    <span class="sticker s4" data-i18n="sticker.4">arrástrame :)</span>
   </div>
 </section>
 
@@ -876,6 +869,26 @@ function drawViz(){
 applyI18n();buildHero();renderRibbon();renderDynamic();observe();counters();drawViz();tlScroll();
 litHero();
 addEventListener('load',()=>{litHero();drawViz();tlScroll();});
+</script>
+
+<script type="module">
+import Lenis from 'https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.mjs';
+
+/* ---------------- Lenis smooth scroll ---------------- */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const lenis = new Lenis({ duration:1.1, lerp:0.1, smoothWheel:true, wheelMultiplier:1 });
+  function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+  requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      const id=a.getAttribute('href'); if(!id||id.length<2) return;
+      const el=document.querySelector(id); if(!el) return;
+      e.preventDefault();
+      lenis.scrollTo(el,{offset:-72});
+      const nav=document.getElementById('nav'); if(nav) nav.classList.remove('open');
+    });
+  });
+}
 </script>
 </body>
 </html>
