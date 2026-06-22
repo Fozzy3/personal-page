@@ -1,0 +1,13 @@
+# Personal data — CVs with email/phone, never publish
+info/
+Portfolio de Carlos Stiven Mora.html
+
+# Tooling / local state
+.impeccable/
+node_modules/
+.wrangler/
+.dev.vars
+
+# OS
+.DS_Store
+Thumbs.db
