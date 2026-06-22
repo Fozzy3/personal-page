@@ -3,891 +3,672 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Carlos Stiven Mora — ingeniero de sistemas e investigador en IA. Construyo desde el modelo de machine learning hasta la interfaz.">
+<meta name="description" content="Carlos Stiven Mora — ingeniero de sistemas e investigador en IA. Gemelos digitales y alerta temprana en transporte en tiempo real.">
 <meta name="author" content="Carlos Stiven Mora">
-<meta name="theme-color" content="#f6ede0">
+<meta name="theme-color" content="#ff2e00">
 <title>Carlos Mora — ingeniero & investigador en IA</title>
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&family=Shantell+Sans:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================== TOKENS ============================== */
 :root{
-  /* warm full palette — warmth carried by committed color, not a beige body */
-  --bg:        oklch(0.964 0.016 70);   /* warm limewash, not cream-printer-paper */
-  --bg-2:      oklch(0.935 0.028 60);   /* raised warm surface */
-  --cream:     oklch(0.975 0.022 78);   /* light type on dark fields */
-  --ink:       oklch(0.245 0.03 48);    /* warm espresso, never pure black */
-  --ink-soft:  oklch(0.42 0.035 46);
-  --muted:     oklch(0.50 0.035 48);    /* >=4.5:1 on --bg */
-  --terra:     oklch(0.625 0.17 34);    /* tomato terracotta — primary */
-  --terra-deep:oklch(0.50 0.15 33);     /* terracotta that carries light text */
-  --mustard:   oklch(0.815 0.135 82);
-  --olive:     oklch(0.56 0.092 138);
-  --blush:     oklch(0.915 0.035 28);
-  --line:      oklch(0.30 0.03 46 / .16);
-  --line-2:    oklch(0.30 0.03 46 / .32);
+  --red:      #ff2e00;            /* logo field */
+  --red-deep: #cf2100;
+  --orange:   #ff6a00;
+  --cream:    #fbe6d6;            /* logo fox */
+  --cream-2:  #f3d2bd;
+  --ink:      #1a0d07;
+  --ink-soft: #4a3026;
+  --muted:    #6e4d3e;
+  --line:     #1a0d07;
 
-  --f-disp:'Gloock', Georgia, serif;
-  --f-body:'Hanken Grotesk', system-ui, sans-serif;
-  --f-hand:'Shantell Sans', 'Comic Sans MS', cursive;
-
+  --pix:'Silkscreen', monospace;
+  --body:'Space Grotesk', system-ui, sans-serif;
   --maxw:1180px;
-  --gut:clamp(1.15rem,4vw,2.6rem);
   --ease:cubic-bezier(.22,1,.36,1);
-  --ease-x:cubic-bezier(.16,1,.3,1);
-
-  --z-base:1;--z-sticker:20;--z-cursor:30;--z-nav:50;--z-menu:60;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{
-  background:var(--bg);color:var(--ink);font-family:var(--f-body);
-  font-size:clamp(1rem,.95rem + .2vw,1.08rem);line-height:1.6;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
-}
-/* warm grain + soft blooms */
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(50% 40% at 12% 8%, oklch(0.815 0.135 82 / .35), transparent 70%),
-    radial-gradient(45% 38% at 95% 22%, oklch(0.625 0.17 34 / .18), transparent 70%),
-    radial-gradient(55% 45% at 80% 100%, oklch(0.56 0.092 138 / .14), transparent 70%);}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(oklch(0.30 0.03 46 / .07) 1px, transparent 1px);background-size:4px 4px;}
-::selection{background:var(--mustard);color:var(--ink)}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);
+  font-size:clamp(1rem,.95rem + .2vw,1.06rem);line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--ink);color:var(--cream)}
 a{color:inherit;text-decoration:none}
-:focus-visible{outline:2.5px solid var(--terra);outline-offset:3px;border-radius:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+img,canvas{display:block}
+h1,h2,h3{line-height:1.02;letter-spacing:-.02em;font-weight:700}
 
-h1,h2,h3{font-family:var(--f-disp);font-weight:400;line-height:1;letter-spacing:-.01em}
-p{text-wrap:pretty}
-.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
+/* ============================== CHROME (fixed) ============================== */
+.progress{position:fixed;top:0;left:0;height:5px;width:0;background:var(--ink);z-index:90;transition:width .1s linear}
+.mark{position:fixed;top:0;left:0;z-index:80;display:flex;align-items:center;gap:.55rem;
+  padding:1rem 1.1rem;font-family:var(--pix);font-size:.82rem;letter-spacing:.02em;mix-blend-mode:difference;color:#fff}
+.mark canvas{width:30px;height:30px;image-rendering:pixelated}
+.lang{position:fixed;top:0;right:0;z-index:80;margin:.85rem 1rem;font-family:var(--pix);font-size:.72rem;
+  background:var(--ink);color:var(--cream);border:none;padding:.55rem .8rem;cursor:pointer;letter-spacing:.06em}
+.lang:hover{background:var(--red)}
+.lang b{color:var(--orange)}
 
-.hand{font-family:var(--f-hand)}
-.hand-label{font-family:var(--f-hand);font-weight:600;color:var(--terra);font-size:1.05rem;
-  display:inline-flex;align-items:center;gap:.5rem;transform:rotate(-1.5deg)}
-.hand-label::before{content:"✺";color:var(--mustard);font-size:1.2em}
+/* dot nav */
+.dots{position:fixed;right:1.1rem;top:50%;transform:translateY(-50%);z-index:80;display:flex;flex-direction:column;gap:.7rem}
+.dots button{appearance:none;border:2px solid currentColor;background:transparent;width:13px;height:13px;cursor:pointer;
+  color:var(--ink);transition:.25s var(--ease);padding:0;position:relative}
+.dots button.on{background:var(--ink);transform:scale(1.15) rotate(45deg)}
+.dots button span{position:absolute;right:22px;top:50%;transform:translateY(-50%) translateX(6px);opacity:0;
+  font-family:var(--pix);font-size:.6rem;white-space:nowrap;background:var(--ink);color:var(--cream);
+  padding:.3rem .5rem;pointer-events:none;transition:.2s var(--ease)}
+.dots button:hover span{opacity:1;transform:translateY(-50%) translateX(0)}
+@media (max-width:899px){.dots{display:none}}
 
-/* drawn underline */
-.underline{position:relative;white-space:nowrap}
-.underline svg{position:absolute;left:-2%;width:104%;bottom:-.32em;height:.4em;overflow:visible}
-.underline path{fill:none;stroke:var(--terra);stroke-width:7;stroke-linecap:round;
-  stroke-dasharray:1;stroke-dashoffset:1;pathLength:1;transition:stroke-dashoffset 1s var(--ease-x) .2s}
-.in .underline path,.no-js .underline path{stroke-dashoffset:0}
+/* ============================== HORIZONTAL STAGE ============================== */
+.hwrap{position:relative}
+.hview{overflow:hidden}
+.htrack{display:flex;flex-direction:column;will-change:transform}
+.panel{position:relative;min-height:100vh;display:grid;place-items:center;
+  padding:5.5rem clamp(1.2rem,5vw,4rem) 3.5rem}
+.pin{width:min(var(--maxw),92vw);max-height:88vh}
 
-/* ============================== CURSOR ============================== */
-.cursor{position:fixed;top:0;left:0;width:0;height:0;z-index:var(--z-cursor);pointer-events:none;opacity:0;
-  transition:opacity .3s var(--ease);will-change:transform}
-.cursor i{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border:2px solid var(--terra);
-  border-radius:50%;transition:transform .25s var(--ease),background .25s var(--ease);will-change:transform}
-@media (hover:hover) and (pointer:fine){.cursor.on{opacity:.9}}
-.cursor.hot i{transform:scale(1.85);background:color-mix(in oklch, var(--terra) 14%, transparent)}
-@media (hover:none),(pointer:coarse){.cursor{display:none}}
+@media (min-width:900px) and (pointer:fine){
+  body.horiz .hview{position:sticky;top:0;height:100vh;perspective:1300px}
+  body.horiz .htrack{flex-direction:row;transform-style:preserve-3d;will-change:transform}
+  body.horiz .panel{flex:0 0 100vw;min-height:100vh;overflow:hidden;
+    transform-style:preserve-3d;backface-visibility:hidden}
+}
 
-/* ============================== NAV ============================== */
-.nav{position:fixed;inset:0 0 auto 0;z-index:var(--z-nav);display:flex;align-items:center;
-  justify-content:space-between;gap:1rem;padding:clamp(.8rem,2vw,1.15rem) var(--gut);
-  transition:background .4s var(--ease),box-shadow .4s var(--ease)}
-.nav.scrolled{background:oklch(0.964 0.016 70 / .82);backdrop-filter:blur(10px);
-  box-shadow:0 1px 0 var(--line)}
-.brand{font-family:var(--f-disp);font-size:1.35rem;display:flex;align-items:center;gap:.5rem}
-.brand b{color:var(--terra)}
-.brand .star{display:inline-block;color:var(--mustard);font-family:var(--f-body)}
-.js .brand .star{animation:spin 7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.nav-links{display:flex;align-items:center;gap:.2rem}
-.nav-links a{font-size:.96rem;font-weight:500;color:var(--ink-soft);padding:.4rem .65rem;border-radius:8px;
-  position:relative;transition:color .2s var(--ease)}
-.nav-links a:hover{color:var(--ink)}
-.nav-links a.active{color:var(--terra)}
-.nav-links a.active::after{content:"";position:absolute;left:.65rem;right:.65rem;bottom:.05rem;height:3px;
-  background:var(--terra);border-radius:3px;transform:rotate(-.5deg)}
-.nav-tools{display:flex;align-items:center;gap:.55rem}
-.lang{font-family:var(--f-hand);font-weight:600;font-size:.95rem;background:none;border:2.5px solid var(--ink);
-  color:var(--ink);padding:.28rem .7rem;border-radius:999px;cursor:pointer;transform:rotate(-2deg);
-  transition:transform .25s var(--ease),background .25s var(--ease),color .25s var(--ease)}
-.lang:hover{transform:rotate(2deg) scale(1.05);background:var(--terra);color:var(--cream);border-color:var(--terra)}
-.lang .a{color:var(--terra)}.lang:hover .a{color:var(--cream)}
-.burger{display:none;background:none;border:2.5px solid var(--ink);border-radius:10px;width:42px;height:42px;cursor:pointer;position:relative}
-.burger span{position:absolute;left:9px;right:9px;height:2.5px;background:var(--ink);border-radius:3px;transition:.3s var(--ease)}
-.burger span:nth-child(1){top:13px}.burger span:nth-child(2){top:19.5px}.burger span:nth-child(3){top:26px}
-.nav.open .burger span:nth-child(1){top:19.5px;transform:rotate(45deg)}
-.nav.open .burger span:nth-child(2){opacity:0}
-.nav.open .burger span:nth-child(3){top:19.5px;transform:rotate(-45deg)}
+/* panel skins */
+.panel.dark{background:var(--red);color:var(--cream)}
+.panel.dark ::selection{background:var(--cream);color:var(--red)}
+.panel .kick{font-family:var(--pix);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  display:inline-block;padding:.35rem .6rem;background:var(--ink);color:var(--cream);margin-bottom:1.1rem}
+.panel.dark .kick{background:var(--cream);color:var(--red)}
+.panel .idx{position:absolute;font-family:var(--pix);font-size:clamp(5rem,16vw,13rem);line-height:.8;
+  color:transparent;-webkit-text-stroke:2px rgba(26,13,7,.10);right:3vw;bottom:1vh;pointer-events:none;user-select:none}
+.panel.dark .idx{-webkit-text-stroke-color:rgba(251,230,214,.18)}
+h2.big{font-size:clamp(2.2rem,1.2rem + 4.6vw,4.4rem)}
 
-/* ============================== BUTTONS ============================== */
-.btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--f-body);font-weight:600;font-size:1rem;
-  padding:.85rem 1.5rem;border-radius:999px;cursor:pointer;border:2.5px solid var(--ink);background:var(--ink);color:var(--cream);
-  transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease),color .25s var(--ease)}
-.btn svg{width:1.1em;height:1.1em}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--terra)}
-.btn.terra{background:var(--terra);border-color:var(--terra);color:var(--cream)}
-.btn.terra:hover{box-shadow:5px 5px 0 var(--ink)}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--mustard);border-color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
-
-/* ============================== SECTIONS ============================== */
-main{position:relative;z-index:var(--z-base)}
-section{padding-block:clamp(2.6rem,6vw,4.2rem)}
-.s-head{margin-bottom:clamp(1.4rem,3.5vw,2.2rem);max-width:24ch}
-/* per-section entrances — each section animates in a different way */
-.js .reveal.a-right:not(.in){transform:translateX(34px) rotate(4deg)}
-.js .reveal.a-pop:not(.in){transform:scale(.93)}
-.js .reveal.a-card:not(.in){transform:translateY(36px) rotate(-2.5deg)}
-.js .reveal.a-none:not(.in){transform:none}
-.js #tags.stagger>*:not(.in-c){transform:scale(.6) rotate(-6deg)}
-.js #rg.stagger>*:not(.in-c){transform:rotate(-7deg) translateY(24px)}
-.js #edu.stagger>*:not(.in-c){transform:translateX(-32px)}
-/* work timeline animation lives in the EXPERIENCE block (scroll-driven fill) */
-/* contact: the label keeps a gentle float */
-.js .contact.in .hi{animation:float 3.2s var(--ease) infinite alternate}
-@keyframes float{to{transform:rotate(-2deg) translateY(-9px)}}
-.s-head h2{font-size:clamp(2.4rem,1.4rem + 4.5vw,4.6rem);margin-top:.6rem}
-.s-head .sub{color:var(--muted);font-size:1.1rem;margin-top:1rem;max-width:48ch}
+/* reveal */
+.js .panel:not(.seen) .it{opacity:0;transform:translateY(26px)}
+.it{transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.panel.seen .it:nth-child(1){transition-delay:.04s}
+.panel.seen .it:nth-child(2){transition-delay:.12s}
+.panel.seen .it:nth-child(3){transition-delay:.2s}
+.panel.seen .it:nth-child(4){transition-delay:.28s}
+.panel.seen .it:nth-child(5){transition-delay:.36s}
 
 /* ============================== HERO ============================== */
-.hero{padding-top:clamp(5.5rem,11vh,7rem);padding-bottom:0;position:relative}
-.hero .hi{font-family:var(--f-hand);font-weight:600;font-size:clamp(1.3rem,1rem + 1.5vw,1.9rem);
-  color:var(--terra);transform:rotate(-2deg);display:inline-block;margin-bottom:.6rem}
-.hero h1{font-size:clamp(2.2rem,1.3rem + 4.4vw,4.4rem);line-height:1;letter-spacing:-.015em;max-width:18ch}
-.hero h1 .em{color:var(--terra);font-style:normal}
-.word{display:inline-block;will-change:transform}
-.js .word{opacity:0;transform:translateY(.5em) rotate(3deg)}
-.js .hero.lit .word{opacity:1;transform:none;transition:opacity .7s var(--ease-x),transform .7s var(--ease-x)}
-.rotator{display:inline-grid}
-.rotator .opt{grid-area:1/1;color:var(--terra);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.rotator .opt[hidden]{opacity:0;transform:translateY(.35em);display:block;pointer-events:none}
-.hero .lead{font-family:var(--f-body);font-size:clamp(1.1rem,1rem + .6vw,1.4rem);color:var(--ink-soft);
-  max-width:46ch;margin:1.3rem 0 1.7rem;line-height:1.5}
-.hero .lead b{color:var(--ink);font-weight:600}
-.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
-.scroll-hint{font-family:var(--f-hand);color:var(--muted);font-size:1rem;margin-left:.4rem;transform:rotate(-2deg)}
+.hero{background:var(--red);color:var(--cream)}
+.hero .pin{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.hero .hi{font-family:var(--pix);font-size:.85rem;letter-spacing:.08em}
+.hero h1{font-size:clamp(2.6rem,1.4rem + 6vw,6.2rem);margin:.6rem 0 .3rem}
+.hero .role{font-family:var(--pix);font-size:clamp(.8rem,.6rem + .8vw,1.15rem);color:var(--cream);
+  letter-spacing:.02em;line-height:1.5;margin-bottom:1.3rem}
+.hero .lead{font-size:clamp(1.05rem,1rem + .5vw,1.3rem);color:#ffd9c6;max-width:42ch;margin-bottom:1.8rem}
+.hero .lead b{color:#fff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.scrollhint{font-family:var(--pix);font-size:.72rem;color:#ffd9c6;letter-spacing:.06em}
+.js .scrollhint{animation:nudge 1.4s var(--ease) infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+.foxwrap{justify-self:center;will-change:transform}
+.foxwrap canvas{width:min(38vw,400px);height:min(38vw,400px);image-rendering:pixelated;
+  filter:drop-shadow(10px 14px 0 rgba(0,0,0,.18))}
+@media (max-width:760px){.hero .pin{grid-template-columns:1fr;text-align:center}
+  .hero-cta{justify-content:center}.foxwrap{order:-1}.foxwrap canvas{width:min(62vw,300px);height:min(62vw,300px)}}
 
-/* draggable stickers */
-.stickers{position:absolute;inset:0;pointer-events:none;z-index:var(--z-sticker)}
-.sticker{position:absolute;pointer-events:auto;cursor:grab;font-family:var(--f-hand);font-weight:600;
-  font-size:1rem;padding:.5rem .9rem;border-radius:999px;border:2.5px solid var(--ink);
-  box-shadow:3px 3px 0 var(--ink);user-select:none;touch-action:none;white-space:nowrap;will-change:transform}
-.sticker:active{cursor:grabbing}
-.sticker.s1{background:var(--mustard);color:var(--ink);top:14%;right:6%;transform:rotate(6deg)}
-.sticker.s2{background:var(--terra);color:var(--cream);top:30%;right:16%;transform:rotate(-7deg)}
-.sticker.s3{background:var(--olive);color:var(--cream);top:50%;right:5%;transform:rotate(4deg)}
-.sticker.s4{background:var(--blush);color:var(--ink);top:70%;right:7%;transform:rotate(-4deg)}
-@media (max-width:1024px){.stickers{display:none}}
-
-/* ============================== MARQUEE ============================== */
-.ribbon{overflow:hidden;border-block:3px solid var(--ink);padding-block:.7rem;white-space:nowrap;
-  display:flex;user-select:none}
-.ribbon.r1{background:var(--terra);color:var(--cream);transform:rotate(-1.4deg);margin-block:1.4rem}
-.ribbon.r2{background:var(--mustard);color:var(--ink);transform:rotate(1deg)}
-.ribbon .track{display:flex;flex-shrink:0;font-family:var(--f-disp);font-size:clamp(1.4rem,3vw,2.2rem);
-  gap:2rem;padding-right:2rem;will-change:transform}
-.js .ribbon.r1 .track{animation:march 28s linear infinite}
-.js .ribbon.r2 .track{animation:march 34s linear infinite reverse}
-.ribbon .track span{display:inline-flex;align-items:center;gap:2rem}
-.ribbon .track span::after{content:"✺";font-family:var(--f-body);color:inherit;opacity:.7}
-@keyframes march{to{transform:translateX(-100%)}}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--pix);font-size:.78rem;letter-spacing:.04em;
+  padding:.85rem 1.2rem;cursor:pointer;border:3px solid var(--ink);background:var(--ink);color:var(--cream);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease),color .2s var(--ease)}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--ink)}
+.btn.cream{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.btn.cream:hover{box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:var(--cream)}
+.btn.ghost:hover{box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.btn.ink-ghost{background:transparent;color:var(--ink)}
+.btn.ink-ghost:hover{box-shadow:6px 6px 0 var(--ink)}
 
 /* ============================== ABOUT ============================== */
-.about{display:grid;grid-template-columns:1.5fr .9fr;gap:clamp(2rem,5vw,4rem);align-items:start}
-.about .prose p{font-size:1.15rem;color:var(--ink-soft);margin-bottom:1.2rem;line-height:1.55}
-.about .prose b{color:var(--ink);font-weight:700}
-.about .prose .mk{color:var(--terra);font-weight:700}
-.snap{background:var(--ink);color:var(--cream);border-radius:18px;padding:1.8rem;transform:rotate(1deg);
-  box-shadow:6px 6px 0 var(--terra)}
-.snap h3{font-family:var(--f-hand);color:var(--mustard);font-size:1.3rem;margin-bottom:1.1rem;transform:rotate(-1deg)}
-.snap ul{list-style:none;display:flex;flex-direction:column;gap:.85rem}
-.snap li{display:flex;gap:.7rem;align-items:flex-start;font-size:.98rem;line-height:1.4}
-.snap li::before{content:"→";color:var(--mustard);font-weight:700;flex:0 0 auto}
-.stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:clamp(1.4rem,4vw,3rem);margin-top:2.2rem;
-  padding-top:2.2rem;border-top:3px dotted var(--line-2)}
-.stat{flex:1 1 160px}
-.stat .n{font-family:var(--f-disp);font-size:clamp(2.6rem,1.5rem + 4vw,4rem);line-height:.9;color:var(--terra)}
-.stat .n .u{color:var(--olive);font-size:.5em;vertical-align:.4em}
-.stat .l{color:var(--muted);font-size:.95rem;margin-top:.3rem;max-width:16ch}
+.about .pin{display:grid;grid-template-columns:1.3fr .9fr;gap:clamp(1.4rem,4vw,3rem);align-items:start}
+.about h2{margin:.2rem 0 1rem}
+.about .prose{font-size:1.18rem;color:var(--ink-soft);max-width:46ch}
+.about .prose b{color:var(--ink)}
+.snap{border:3px solid var(--ink);padding:1.4rem 1.5rem;background:var(--cream)}
+.snap h3{font-family:var(--pix);font-size:.8rem;letter-spacing:.06em;margin-bottom:1rem;color:var(--red-deep)}
+.snap li{list-style:none;display:flex;gap:.6rem;padding:.45rem 0;border-top:2px dotted rgba(26,13,7,.2);font-size:.96rem}
+.snap li:first-of-type{border-top:none}
+.snap li::before{content:"▸";color:var(--red);font-weight:700}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.6rem;
+  border-top:3px solid var(--ink);padding-top:1.4rem}
+.stat .n{font-family:var(--pix);font-size:clamp(1.8rem,1.1rem + 2.4vw,3rem);color:var(--red)}
+.stat .l{color:var(--muted);font-size:.85rem;max-width:18ch;margin-top:.3rem}
+@media (max-width:760px){.about .pin{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 
-/* ============================== STACK ============================== */
-.filters{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.8rem}
-.chip{font-family:var(--f-hand);font-weight:600;font-size:1rem;background:transparent;color:var(--ink);
-  border:2.5px solid var(--ink);padding:.35rem .9rem;border-radius:999px;cursor:pointer;
-  transition:.2s var(--ease)}
-.chip:hover{background:var(--blush)}
-.chip.active{background:var(--ink);color:var(--cream)}
-.tags{display:flex;flex-wrap:wrap;gap:.7rem}
-.tag{font-family:var(--f-hand);font-weight:600;font-size:1rem;background:var(--bg);border:2.5px solid var(--ink);
-  padding:.4rem .95rem;border-radius:999px;box-shadow:3px 3px 0 var(--ink);
-  transition:transform .2s var(--ease),box-shadow .2s var(--ease),opacity .3s var(--ease);
-  display:inline-flex;align-items:center;gap:.5rem}
-.tag .d{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
-.tag:nth-child(3n){transform:rotate(-2deg)}.tag:nth-child(3n+1){transform:rotate(1.5deg)}
-.tag:hover{transform:translate(-2px,-2px) rotate(0);box-shadow:5px 5px 0 var(--terra)}
-.tag[data-dim]{opacity:.28}
-.c-lang .d{background:var(--terra)}.c-front .d{background:var(--mustard)}
-.c-back .d{background:var(--olive)}.c-ai .d{background:var(--terra-deep)}
-.c-data .d{background:var(--ink)}
-
-/* ============================== EXPERIENCE ============================== */
-.tl{position:relative;padding-left:2.7rem}
-.tl::before{content:"";position:absolute;left:9px;top:1.2rem;bottom:1.2rem;width:2px;background:var(--line-2)}
-.tl-fill{position:absolute;left:9px;top:1.2rem;width:2px;height:0;background:var(--terra);transition:height .12s linear}
-.tl-fill::after{content:"";position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);
-  width:13px;height:13px;border-radius:50%;background:var(--terra);
-  box-shadow:0 0 18px var(--terra),0 0 0 5px color-mix(in oklch, var(--terra) 18%, transparent)}
-.job{position:relative;display:grid;grid-template-columns:8.5rem 1fr;gap:1.5rem;padding:1.3rem 1.2rem;
-  border-radius:12px;opacity:.42;transition:opacity .5s var(--ease),background .5s var(--ease)}
-.job.active{opacity:1;background:var(--bg-2)}
-.job::before{content:"";position:absolute;left:calc(-2.7rem + 3px);top:1.95rem;width:13px;height:13px;
-  border-radius:50%;background:var(--bg);border:2px solid var(--line-2);
-  transition:transform .4s var(--ease-x),background .4s var(--ease),border-color .4s var(--ease)}
-.job.active::before{background:var(--terra);border-color:var(--terra);transform:scale(1.25)}
-.job .when{display:flex;flex-direction:column;gap:.12rem}
-.job .yr{font-family:var(--f-disp);font-size:2.4rem;line-height:.92;color:var(--muted);transition:color .4s var(--ease)}
-.job.active .yr{color:var(--terra)}
-.job .range{font-size:.76rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
-.job .place{color:var(--muted);font-size:.86rem;margin-top:.25rem}
-.job h3{font-family:var(--f-disp);font-size:1.5rem;margin-bottom:.1rem}
-.job ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-top:.85rem}
-.job li{padding-left:1.3rem;position:relative;color:var(--ink-soft)}
-.job li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--terra)}
-.job li b{color:var(--ink);font-weight:700}
+/* ============================== RESEARCH (centerpiece) ============================== */
+.research .pin{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.4rem,3.5vw,2.6rem);align-items:center}
+.research h2{margin:.2rem 0 1rem}
+.paper{border:3px solid var(--cream);padding:1.6rem 1.7rem;background:rgba(0,0,0,.10)}
+.paper .badge{font-family:var(--pix);font-size:.66rem;letter-spacing:.08em;background:var(--cream);color:var(--red);
+  padding:.3rem .55rem;display:inline-block;margin-bottom:.9rem}
+.paper h3{font-size:clamp(1.35rem,1.1rem + 1.1vw,2.05rem)}
+.paper .meta{font-family:var(--pix);font-size:.66rem;color:#ffcdb8;margin:.6rem 0 .9rem;letter-spacing:.02em}
+.paper p{color:#ffe2d4;font-size:1rem}
+.paper p b{color:#fff}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:1.1rem}
+.metrics span{border:2px solid rgba(251,230,214,.5);padding:.5rem .6rem;font-family:var(--pix);font-size:.62rem;
+  letter-spacing:.02em;text-align:center}
+.rside{display:flex;flex-direction:column;gap:1rem}
+.vizcard{border:3px solid var(--cream);background:#160a05;padding:.9rem}
+.vizcard canvas{width:100%;height:170px}
+.vizcap{display:flex;justify-content:space-between;font-family:var(--pix);font-size:.6rem;color:#ffcdb8;margin-top:.5rem}
+.vizcap .al{color:var(--orange)}
+.rlist{display:flex;flex-direction:column;gap:.55rem}
+.ritem{border-top:2px dotted rgba(251,230,214,.35);padding-top:.55rem}
+.ritem:first-child{border-top:none}
+.ritem .rt{font-family:var(--pix);font-size:.58rem;background:var(--cream);color:var(--red);padding:.18rem .4rem;margin-right:.5rem}
+.ritem h4{display:inline;font-size:1rem;font-weight:600}
+.ritem p{font-size:.85rem;color:#ffd9c6;margin-top:.25rem}
+.ritem a{font-family:var(--pix);font-size:.6rem;color:var(--orange)}
+@media (max-width:760px){.research .pin{grid-template-columns:1fr}}
 
 /* ============================== PROJECTS ============================== */
-.projs{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
-.proj{border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--bg);
-  display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
-.proj:hover{transform:translate(-3px,-3px) rotate(-.4deg);box-shadow:8px 8px 0 var(--ink)}
-.proj.big{grid-column:1/-1;flex-direction:row}
-.proj .top{padding:1.4rem 1.6rem;border-bottom:3px solid var(--ink);display:flex;align-items:center;
-  justify-content:space-between;gap:1rem}
-.proj.big .top{border-bottom:none;border-right:1.5px solid var(--ink)}
-.proj .tag-k{font-family:var(--f-hand);font-weight:600;font-size:1rem}
-.proj .no{font-family:var(--f-disp);font-size:1.6rem;opacity:.6}
-.p-terra .top{background:var(--terra);color:var(--cream)}
-.p-mustard .top{background:var(--mustard);color:var(--ink)}
-.p-olive .top{background:var(--olive);color:var(--cream)}
-.p-blush .top{background:var(--blush);color:var(--ink)}
-.proj .body{padding:1.6rem;display:flex;flex-direction:column;gap:.8rem;flex:1}
-.proj.big .body{flex:1.1}
-.proj h3{font-family:var(--f-disp);font-size:clamp(1.4rem,1.1rem + 1vw,2rem)}
-.proj p{color:var(--ink-soft);font-size:1rem}
-.proj p b{color:var(--ink);font-weight:700}
-.proj .st{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto}
-.proj .st span{font-size:.82rem;font-weight:600;background:var(--bg-2);border:2px solid var(--line-2);
-  padding:.2rem .6rem;border-radius:8px}
-.proj.big .art{flex:.9;background:oklch(0.30 0.04 46);display:flex;flex-direction:column;justify-content:center;
-  padding:1.6rem;gap:.6rem}
-.proj.big .viz{width:100%;height:200px;display:block;border-radius:12px;background:oklch(0.24 0.03 48)}
-.viz-cap{font-family:var(--f-hand);color:var(--mustard);font-size:.95rem;display:flex;justify-content:space-between}
-.viz-cap .al{color:var(--terra)}
-@media (max-width:760px){.projs{grid-template-columns:1fr}.proj.big{flex-direction:column}
-  .proj.big .top{border-right:none;border-bottom:3px solid var(--ink)}}
+.projects h2{margin:.2rem 0 1.2rem}
+.projgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{border:3px solid var(--ink);background:var(--cream);display:flex;flex-direction:column;
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.card:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink)}
+.card .ctop{display:flex;justify-content:space-between;align-items:center;padding:.7rem .9rem;
+  border-bottom:3px solid var(--ink);font-family:var(--pix);font-size:.6rem}
+.card.c0 .ctop{background:var(--orange);color:var(--ink)}
+.card.c1 .ctop{background:var(--ink);color:var(--cream)}
+.card.c2 .ctop{background:var(--red);color:var(--cream)}
+.card.c3 .ctop{background:var(--cream-2);color:var(--ink)}
+.card.c4 .ctop{background:var(--orange);color:var(--ink)}
+.card .cbody{padding:.9rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.card h3{font-size:1.12rem}
+.card p{font-size:.85rem;color:var(--ink-soft)}
+.card p b{color:var(--ink)}
+.card .st{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:auto}
+.card .st span{font-family:var(--pix);font-size:.55rem;border:2px solid var(--line);padding:.18rem .35rem}
+@media (max-width:980px){.projgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.projgrid{grid-template-columns:1fr}}
 
-/* ============================== RESEARCH (tabs) ============================== */
-.tabs{display:grid;grid-template-columns:.8fr 1.5fr;gap:1.4rem;align-items:start}
-.tablist{display:flex;flex-direction:column;gap:.6rem}
-.tab{font-family:var(--f-body);font-weight:600;font-size:1.05rem;text-align:left;background:var(--bg);
-  color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:.85rem 1.05rem;cursor:pointer;
-  display:flex;align-items:center;gap:.7rem;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease),color .2s var(--ease)}
-.tab .em{font-size:1.4rem;line-height:1}
-.tab:hover{transform:translateX(4px)}
-.tab.active{background:var(--ink);color:var(--cream);box-shadow:5px 5px 0 var(--terra);transform:translateX(4px)}
-.tabpanel{background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:1.9rem;
-  box-shadow:7px 7px 0 var(--ink);min-height:260px}
-.tabpanel .meta{font-family:var(--f-hand);color:var(--terra);font-weight:600;font-size:1.05rem;margin-bottom:.3rem}
-.tabpanel h3{font-family:var(--f-disp);font-size:clamp(1.5rem,1.2rem + 1vw,2.1rem);margin-bottom:.9rem}
-.tabpanel p{color:var(--ink-soft);margin-bottom:1.1rem;font-size:1.05rem}
-.tabpanel ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
-.tabpanel li{padding-left:1.5rem;position:relative;color:var(--ink-soft)}
-.tabpanel li::before{content:"✦";position:absolute;left:0;color:var(--mustard)}
-.tabpanel a{font-family:var(--f-hand);font-weight:600;color:var(--terra);display:inline-block;margin-top:1rem}
-.tabpanel a:hover{text-decoration:underline}
-.js .panel-in{animation:panelIn .45s var(--ease-x)}
-@keyframes panelIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media (max-width:760px){.tabs{grid-template-columns:1fr}.tablist{flex-direction:row;flex-wrap:wrap}
-  .tab,.tab.active{transform:none}.tab:hover{transform:translateY(-2px)}}
+/* ============================== EXPERIENCE ============================== */
+.exp h2{margin:.2rem 0 1.4rem}
+.exprow{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;position:relative}
+.exprow::before{content:"";position:absolute;left:0;right:0;top:2.1rem;height:3px;background:var(--ink);z-index:0}
+.job{position:relative;z-index:1;border:3px solid var(--ink);background:var(--cream);padding:1rem}
+.job .yr{font-family:var(--pix);font-size:1.3rem;color:var(--red);background:var(--cream);display:inline-block;padding-right:.4rem}
+.job .org{font-family:var(--pix);font-size:.58rem;color:var(--muted);margin:.5rem 0 .2rem}
+.job h3{font-size:1.05rem;margin-bottom:.5rem}
+.job li{list-style:none;font-size:.83rem;color:var(--ink-soft);padding-left:.9rem;position:relative;margin-top:.3rem}
+.job li::before{content:"▪";position:absolute;left:0;color:var(--red)}
+.job li b{color:var(--ink)}
+@media (max-width:980px){.exprow{grid-template-columns:repeat(2,1fr)}.exprow::before{display:none}}
+@media (max-width:560px){.exprow{grid-template-columns:1fr}}
 
-/* ============================== EDUCATION ============================== */
-.edu{display:flex;flex-direction:column}
-.ed{display:grid;grid-template-columns:11rem 1fr;gap:1.5rem;padding:1.1rem 0;border-top:3px dotted var(--line-2)}
-.ed:last-child{border-bottom:3px dotted var(--line-2)}
-.ed .when{font-family:var(--f-hand);font-weight:600;color:var(--terra)}
-.ed .when .b{display:inline-block;background:var(--mustard);color:var(--ink);font-size:.75rem;
-  padding:.05rem .5rem;border-radius:999px;border:2px solid var(--ink);margin-top:.4rem;transform:rotate(-2deg)}
-.ed h3{font-family:var(--f-disp);font-size:1.5rem}
-.ed .sub{color:var(--muted);font-size:.95rem;margin:.2rem 0 .6rem}
-.ed ul{list-style:none;display:flex;flex-direction:column;gap:.3rem}
-.ed li{padding-left:1.2rem;position:relative;color:var(--ink-soft);font-size:.96rem}
-.ed li::before{content:"·";position:absolute;left:.3rem;color:var(--terra);font-weight:700}
+/* ============================== STACK + EDU ============================== */
+.stack .pin{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(1.5rem,4vw,3rem);align-items:start}
+.stack h2{margin:.2rem 0 1.1rem}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem}
+.tag{font-family:var(--pix);font-size:.62rem;border:2.5px solid var(--ink);padding:.4rem .6rem;background:var(--cream);
+  display:inline-flex;align-items:center;gap:.4rem;transition:.2s var(--ease)}
+.tag:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px)}
+.tag .d{width:8px;height:8px;flex:0 0 auto}
+.c-lang .d{background:var(--red)}.c-front .d{background:var(--orange)}
+.c-back .d{background:var(--ink)}.c-ai .d{background:var(--red-deep)}.c-data .d{background:var(--muted)}
+.eduwrap h3.subt{font-family:var(--pix);font-size:.8rem;color:var(--red-deep);margin-bottom:1rem;letter-spacing:.04em}
+.ed{border-top:2px dotted rgba(26,13,7,.25);padding:.7rem 0}
+.ed:first-of-type{border-top:none}
+.ed .when{font-family:var(--pix);font-size:.6rem;color:var(--red)}
+.ed h4{font-size:1.02rem;margin:.2rem 0}
+.ed .sub{font-size:.82rem;color:var(--muted)}
+.ed .badge{font-family:var(--pix);font-size:.55rem;background:var(--orange);color:var(--ink);padding:.15rem .4rem;margin-left:.4rem}
+@media (max-width:760px){.stack .pin{grid-template-columns:1fr}}
 
 /* ============================== CONTACT ============================== */
-.contact{background:var(--terra);color:var(--cream);border-radius:28px;margin:0 var(--gut) 3rem;
-  padding:clamp(3rem,8vw,6rem) clamp(1.5rem,5vw,4rem);text-align:center;position:relative;overflow:hidden}
-.contact .hi{font-family:var(--f-hand);font-weight:600;font-size:1.4rem;color:var(--mustard);transform:rotate(-2deg);display:inline-block}
-.contact h2{font-size:clamp(2.6rem,1.5rem + 6vw,6rem);margin:.8rem 0 1.2rem;color:var(--cream)}
-.contact p{max-width:44ch;margin:0 auto 2.4rem;font-size:1.15rem;color:oklch(0.97 0.02 78 / .85)}
-.contact-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem}
-.contact .btn{border-color:var(--cream);background:var(--cream);color:var(--terra)}
-.contact .btn:hover{box-shadow:5px 5px 0 var(--ink);transform:translate(-2px,-2px)}
-.contact .btn.o{background:transparent;color:var(--cream)}
-.contact .btn.o:hover{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.contact{background:var(--red);color:var(--cream)}
+.contact .pin{text-align:center;display:grid;place-items:center;gap:1.2rem}
+.contact h2{font-size:clamp(2.6rem,1.4rem + 6vw,6rem)}
+.contact p{max-width:42ch;color:#ffd9c6;font-size:1.1rem}
+.contact .links{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+.foot{font-family:var(--pix);font-size:.62rem;color:#ffcdb8;letter-spacing:.04em;margin-top:1.5rem}
 
-/* ============================== FOOTER ============================== */
-footer{padding:2.5rem var(--gut) 3rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;
-  align-items:center;font-family:var(--f-hand);color:var(--muted);font-size:1rem;max-width:var(--maxw);margin-inline:auto}
-footer b{color:var(--terra)}
-
-/* ============================== REVEAL ============================== */
-.js .reveal:not(.in){opacity:0;transform:translateY(28px)}
-.reveal{transition:opacity .7s var(--ease-x),transform .7s var(--ease-x)}
-.js .stagger>*:not(.in-c){opacity:0;transform:translateY(22px)}
-.stagger>*{transition:opacity .6s var(--ease-x),transform .6s var(--ease-x)}
-
-/* ============================== RESPONSIVE ============================== */
-@media (max-width:880px){.about{grid-template-columns:1fr}.snap{transform:none}}
-@media (max-width:680px){
-  .nav-links{position:fixed;inset:0;flex-direction:column;justify-content:center;gap:.5rem;
-    background:var(--bg);padding:5rem var(--gut) 2rem;transform:translateX(100%);
-    transition:transform .4s var(--ease-x)}
-  .nav.open .nav-links{transform:none}
-  .nav-links a{font-family:var(--f-disp);font-size:2rem}
-  .nav-links a.active::after{display:none}
-  .burger{display:block}
-  .job,.ed{grid-template-columns:1fr;gap:.5rem}
-}
+/* ============================== REDUCED MOTION ============================== */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
-    transition-duration:.001ms!important}
-  .js .reveal:not(.in),.js .stagger>*:not(.in-c),.js .word{opacity:1;transform:none}
-  .ribbon .track{animation:none!important}
-  .js .tl::before{transform:none!important}
-  .js .tl .job,.js .tl .job::before{opacity:1!important;transform:none!important}
-  .js .contact .hi{animation:none!important}
-  .js .panel-in{animation:none!important}
+  *{animation:none!important;transition-duration:.001ms!important}
+  .js .panel .it{opacity:1!important;transform:none!important}
 }
-/* ============================================================
-   WARM-PROFESSIONAL refinements (single design):
-   keep warm palette + serif, drop playful furniture, straighten
-============================================================ */
-:root{--f-hand:var(--f-body);--r-sm:6px;--r-md:8px;--r-lg:12px}
-body::after{display:none}
-.hand-label,.stickers,.ribbon,.brand .star,.hero .hi,.contact .hi,.tab .em,.scroll-hint,.underline svg{display:none}
-.btn,.tag,.chip,.lang,.proj,.tab,.tabpanel,.snap,.contact{box-shadow:none}
-.btn{border-width:1.5px;border-radius:8px}
-.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px -12px var(--terra)}
-.btn.ghost:hover{background:var(--mustard)}
-.tag{font-weight:500;border-width:1.5px;border-radius:8px;transform:none!important}
-.tag:hover{transform:translateY(-2px)!important;box-shadow:0 6px 16px -10px var(--ink)}
-.chip{border-width:1.5px;border-radius:8px}
-.lang{transform:none;border-width:1.5px;border-radius:8px}
-.lang:hover{transform:none;background:var(--terra);color:var(--cream)}
-.snap{transform:none;border:1.5px solid var(--line-2);border-radius:12px}
-.snap h3{transform:none}
-.proj{border-width:1.5px;border-radius:12px}
-.proj:hover{transform:translateY(-4px);box-shadow:0 18px 38px -18px var(--ink)}
-.tab,.tabpanel{border-width:1.5px;border-radius:10px}
-.tab.active{box-shadow:none;transform:none}
-.tab:hover{transform:none;background:var(--surface)}
-.tab.active:hover{background:var(--ink)}
-.ed .when .b{transform:none;border-radius:5px;border-width:1.5px}
-.hero h1{margin-top:.2rem}
 </style>
 </head>
 <body>
-<div class="cursor" aria-hidden="true"><i></i></div>
+<div class="progress" id="progress"></div>
+<a href="#" class="mark" id="markHome"><canvas id="markFox" width="60" height="60"></canvas><span>CARLOS&nbsp;MORA</span></a>
+<button class="lang" id="langBtn"><b id="lgEs">ES</b>/<span id="lgEn">EN</span></button>
+<nav class="dots" id="dots"></nav>
 
-<nav class="nav" id="nav">
-  <a href="#top" class="brand">Carlos<b>Mora</b><span class="star">✺</span></a>
-  <div class="nav-links" id="navLinks">
-    <a href="#about" data-i18n="nav.about">Quién soy</a>
-    <a href="#stack" data-i18n="nav.stack">Herramientas</a>
-    <a href="#work" data-i18n="nav.work">Trayectoria</a>
-    <a href="#projects" data-i18n="nav.proj">Proyectos</a>
-    <a href="#research" data-i18n="nav.research">Investigación</a>
-    <a href="#contact" data-i18n="nav.contact">Contacto</a>
-  </div>
-  <div class="nav-tools">
-    <button class="lang" id="langBtn" aria-label="Cambiar idioma / Switch language"><span class="es a">ES</span> · <span class="en">EN</span></button>
-    <button class="burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+<div class="hwrap" id="hwrap">
+ <div class="hview">
+  <div class="htrack" id="htrack">
 
-<main id="top">
-<!-- HERO -->
-<section class="hero wrap" id="hero">
-  <span class="hi" data-i18n="hero.hi">¡Hola! Soy Carlos 👋</span>
-  <h1 id="heroTitle"></h1>
-  <p class="lead" data-i18n-html="hero.lead">Más de 4 años construyendo software que usa muchísima gente. Hoy mi foco está en llevar el <b>machine learning</b> y los <b>agentes</b> a producción.</p>
-  <div class="hero-actions">
-    <a href="#projects" class="btn terra" data-i18n="hero.cta1">Ver proyectos
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <a href="#contact" class="btn ghost" data-i18n="hero.cta2">Contacto</a>
-  </div>
-</section>
+   <!-- 0 HERO -->
+   <section class="panel hero" data-dot>
+     <div class="pin">
+       <div>
+         <span class="hi it" id="heroHi"></span>
+         <h1 class="it" id="heroName"></h1>
+         <div class="role it" id="heroRole"></div>
+         <p class="lead it" id="heroLead"></p>
+         <div class="hero-cta it">
+           <a href="#" class="btn cream" data-go="2" id="ctaRes"></a>
+           <a href="#" class="btn ghost" data-go="3" id="ctaProj"></a>
+           <span class="scrollhint" id="scrollHint"></span>
+         </div>
+       </div>
+       <div class="foxwrap it" id="foxWrap"><canvas id="heroFox" width="440" height="440"></canvas></div>
+     </div>
+     <span class="idx">00</span>
+   </section>
 
-<!-- RIBBONS -->
-<div class="ribbon r1" aria-hidden="true"><div class="track" id="rib1"></div></div>
+   <!-- 1 ABOUT -->
+   <section class="panel about" data-dot>
+     <div class="pin">
+       <div>
+         <span class="kick it" id="aboutK"></span>
+         <h2 class="big it" id="aboutT"></h2>
+         <p class="prose it" id="aboutP"></p>
+       </div>
+       <aside class="snap it"><h3 id="snapH"></h3><ul id="snapList"></ul></aside>
+       <div class="stats it" id="stats"></div>
+     </div>
+     <span class="idx">01</span>
+   </section>
 
-<!-- ABOUT -->
-<section class="wrap" id="about">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="about.k">quién soy</span>
-    <h2><span class="underline" data-i18n="about.title">Dos cabezas en una<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 7 Q 25 2, 50 6 T 98 5"/></svg></span></h2>
-  </div>
-  <div class="about">
-    <div class="prose reveal">
-      <p data-i18n-html="about.p1">Soy <b>ingeniero de sistemas</b> y candidato a <b>magíster en IA</b> por la Universidad Distrital. Una mitad de mí es <span class="mk">fullstack</span> (Angular, .NET, React, Spring Boot); la otra vive en <span class="mk">machine learning</span>: deep learning con LSTM/GRU, clasificación con scikit-learn y agentes conectados a varios LLMs.</p>
-      <p data-i18n-html="about.p2">Me gusta el camino completo: del dato y el modelo (entrenar, evaluar, MLOps con Docker) hasta la API y la pantalla. Mi tesis va de <b>detectar anomalías a tiempo</b> en datos de transporte en tiempo real.</p>
-    </div>
-    <aside class="snap reveal a-right">
-      <h3 data-i18n="about.snap">en corto</h3>
-      <ul>
-        <li data-i18n="about.s1">Fullstack + IA, de punta a punta</li>
-        <li data-i18n="about.s2">Agentes con OpenAI, Claude, Gemini y Ollama</li>
-        <li data-i18n="about.s3">MLOps: Docker y pipelines que sí se reproducen</li>
-        <li data-i18n="about.s4">Sistemas geoespaciales de escala nacional</li>
-        <li data-i18n="about.s5">Español de nacimiento · inglés B2</li>
-      </ul>
-    </aside>
-  </div>
-  <div class="stats stagger">
-    <div class="stat"><div class="n" data-count="4" data-suffix="+">0</div><div class="l" data-i18n="stat.years">años de experiencia</div></div>
-    <div class="stat"><div class="n" data-count="40" data-prefix="+" data-suffix="%">0</div><div class="l" data-i18n="stat.speed">más rápido en carga</div></div>
-    <div class="stat"><div class="n" data-count="30" data-prefix="−" data-suffix="%">0</div><div class="l" data-i18n="stat.errors">menos errores</div></div>
-    <div class="stat"><div class="n" data-count="4" data-decimals="1"><span class="u">/5</span></div><div class="l" data-i18n="stat.gpa">promedio (GPA)</div></div>
-  </div>
-</section>
+   <!-- 2 RESEARCH -->
+   <section class="panel research dark" data-dot>
+     <div class="pin">
+       <div class="it">
+         <span class="kick" id="resK"></span>
+         <h2 class="big" id="resT"></h2>
+         <article class="paper" id="paper"></article>
+       </div>
+       <div class="rside it">
+         <div class="vizcard"><canvas id="viz" width="560" height="340"></canvas>
+           <div class="vizcap"><span id="vizL"></span><span class="al" id="vizR"></span></div></div>
+         <div class="rlist" id="rlist"></div>
+       </div>
+     </div>
+     <span class="idx">02</span>
+   </section>
 
-<!-- STACK -->
-<section class="wrap" id="stack">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="stack.k">mis herramientas</span>
-    <h2 data-i18n="stack.title">Con qué construyo</h2>
-    <p class="sub" data-i18n="stack.sub">Filtra por área. Esto es lo que uso desde la pantalla hasta el modelo entrenado.</p>
-  </div>
-  <div class="filters reveal" id="filters">
-    <button class="chip active" data-cat="all" data-i18n="stack.all">todo</button>
-    <button class="chip" data-cat="lang" data-i18n="stack.f1">lenguajes</button>
-    <button class="chip" data-cat="front" data-i18n="stack.f2">frontend</button>
-    <button class="chip" data-cat="back" data-i18n="stack.f3">backend</button>
-    <button class="chip" data-cat="ai" data-i18n="stack.f4">IA / ML</button>
-    <button class="chip" data-cat="data" data-i18n="stack.f5">datos / MLOps</button>
-  </div>
-  <div class="tags stagger" id="tags"></div>
-</section>
+   <!-- 3 PROJECTS -->
+   <section class="panel projects" data-dot>
+     <div class="pin">
+       <span class="kick it" id="projK"></span>
+       <h2 class="big it" id="projT"></h2>
+       <div class="projgrid it" id="projgrid"></div>
+     </div>
+     <span class="idx">03</span>
+   </section>
 
-<!-- WORK -->
-<section class="wrap" id="work">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="work.k">por dónde he pasado</span>
-    <h2 data-i18n="work.title">Trayectoria</h2>
-  </div>
-  <div class="tl" id="tl"></div>
-</section>
+   <!-- 4 EXPERIENCE -->
+   <section class="panel exp" data-dot>
+     <div class="pin">
+       <span class="kick it" id="expK"></span>
+       <h2 class="big it" id="expT"></h2>
+       <div class="exprow it" id="exprow"></div>
+     </div>
+     <span class="idx">04</span>
+   </section>
 
-<!-- PROJECTS -->
-<section class="wrap" id="projects">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="proj.k">cosas que hice</span>
-    <h2 data-i18n="proj.title">Proyectos</h2>
-    <p class="sub" data-i18n="proj.sub">De gemelos digitales con deep learning a sistemas catastrales de todo un país.</p>
-  </div>
-  <div class="projs" id="projs"></div>
-</section>
+   <!-- 5 STACK + EDU -->
+   <section class="panel stack" data-dot>
+     <div class="pin">
+       <div class="it">
+         <span class="kick" id="stackK"></span>
+         <h2 class="big" id="stackT"></h2>
+         <div class="tags" id="tags"></div>
+       </div>
+       <div class="eduwrap it"><h3 class="subt" id="eduT"></h3><div id="edu"></div></div>
+     </div>
+     <span class="idx">05</span>
+   </section>
 
-<!-- RESEARCH -->
-<section class="wrap" id="research">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="research.k">más allá del código</span>
-    <h2 data-i18n="research.title">Investigación &amp; comunidad</h2>
-  </div>
-  <div class="tabs reveal">
-    <div class="tablist" id="tablist" role="tablist"></div>
-    <div class="tabpanel" id="tabpanel" role="tabpanel"></div>
-  </div>
-</section>
+   <!-- 6 CONTACT -->
+   <section class="panel contact" data-dot>
+     <div class="pin">
+       <span class="kick it" id="conK"></span>
+       <h2 class="it" id="conT"></h2>
+       <p class="it" id="conP"></p>
+       <div class="links it">
+         <a href="https://github.com/Fozzy3" target="_blank" rel="noopener" class="btn cream">GITHUB</a>
+         <a href="#" rel="noopener" class="btn ghost" id="liBtn">LINKEDIN</a>
+         <a href="mailto:jhesnit1023@gmail.com" class="btn ghost">EMAIL</a>
+       </div>
+       <div class="foot it">CARLOS STIVEN MORA · BOGOTÁ, CO · © <span id="year"></span></div>
+     </div>
+     <span class="idx">06</span>
+   </section>
 
-<!-- EDUCATION -->
-<section class="wrap" id="education">
-  <div class="s-head reveal">
-    <span class="hand-label" data-i18n="edu.k">dónde estudié</span>
-    <h2 data-i18n="edu.title">Formación</h2>
   </div>
-  <div class="edu stagger" id="edu"></div>
-</section>
-
-<!-- CONTACT -->
-<section class="contact reveal a-pop" id="contact">
-  <span class="hi" data-i18n="contact.hi">contacto</span>
-  <h2 data-i18n="contact.title">Hablemos.</h2>
-  <p data-i18n="contact.sub">Abierto a roles fullstack, de IA/ML y a colaboraciones de investigación.</p>
-  <div class="contact-links">
-    <a href="https://github.com/Fozzy3" target="_blank" rel="noopener" class="btn">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.9c-2.78.62-3.37-1.21-3.37-1.21-.46-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
-      GitHub</a>
-    <!-- TODO Carlos: reemplaza el href con tu URL real de LinkedIn -->
-    <a href="#" rel="noopener" class="btn o" data-i18n="contact.linkedin">LinkedIn</a>
-  </div>
-</section>
-</main>
-
-<footer>
-  <span>Carlos Stiven Mora <b>✺</b> Bogotá, CO</span>
-  <span data-i18n-html="footer.note">hecho a mano, sin plantillas <b>✺</b> 2026</span>
-</footer>
+ </div>
+</div>
 
 <script>
-/* ===================== i18n ===================== */
-const I18N={
+/* ===================== DATA ===================== */
+const UI={
  es:{
-  "nav.about":"Quién soy","nav.stack":"Herramientas","nav.work":"Trayectoria","nav.proj":"Proyectos","nav.research":"Investigación","nav.contact":"Contacto",
-  "hero.hi":"¡Hola! Soy Carlos 👋","hero.lead":"Más de 4 años construyendo software que usa muchísima gente. Hoy mi foco está en llevar el <b>machine learning</b> y los <b>agentes</b> a producción.",
-  "hero.cta1":"Ver proyectos","hero.cta2":"Contacto","hero.scroll":"↓ sigue bajando",
-  "sticker.1":"remoto ✓","sticker.2":"Bogotá, CO","sticker.3":"LSTM · LLMs","sticker.4":"arrástrame :)",
-  "about.k":"quién soy","about.title":"Dos cabezas en una","about.snap":"en corto",
-  "about.p1":"Soy <b>ingeniero de sistemas</b> y candidato a <b>magíster en IA</b> por la Universidad Distrital. Una mitad de mí es <span class='mk'>fullstack</span> (Angular, .NET, React, Spring Boot); la otra vive en <span class='mk'>machine learning</span>: deep learning con LSTM/GRU, clasificación con scikit-learn y agentes conectados a varios LLMs.",
-  "about.p2":"Me gusta el camino completo: del dato y el modelo (entrenar, evaluar, MLOps con Docker) hasta la API y la pantalla. Mi tesis va de <b>detectar anomalías a tiempo</b> en datos de transporte en tiempo real.",
-  "about.s1":"Fullstack + IA, de punta a punta","about.s2":"Agentes con OpenAI, Claude, Gemini y Ollama","about.s3":"MLOps: Docker y pipelines que sí se reproducen","about.s4":"Sistemas geoespaciales de escala nacional","about.s5":"Español de nacimiento · inglés B2",
-  "stat.years":"años de experiencia","stat.speed":"más rápido en carga","stat.errors":"menos errores","stat.gpa":"promedio (GPA)",
-  "stack.k":"mis herramientas","stack.title":"Con qué construyo","stack.sub":"Filtra por área. Esto es lo que uso desde la pantalla hasta el modelo entrenado.",
-  "stack.all":"todo","stack.f1":"lenguajes","stack.f2":"frontend","stack.f3":"backend","stack.f4":"IA / ML","stack.f5":"datos / MLOps",
-  "work.k":"por dónde he pasado","work.title":"Trayectoria",
-  "proj.k":"cosas que hice","proj.title":"Proyectos","proj.sub":"De gemelos digitales con deep learning a sistemas catastrales de todo un país.",
-  "research.k":"más allá del código","research.title":"Investigación & comunidad",
-  "edu.k":"dónde estudié","edu.title":"Formación",
-  "contact.hi":"contacto","contact.title":"Hablemos.","contact.sub":"Abierto a roles fullstack, de IA/ML y a colaboraciones de investigación.","contact.linkedin":"LinkedIn",
-  "footer.note":"hecho a mano, sin plantillas <b>✺</b> 2026",
-  "rib":["ingeniería","machine learning","agentes de IA","investigación","fullstack","deep learning","datos en tiempo real"],
-  "rot":["software","sistemas de IA","agentes","interfaces"]
+  dots:["Inicio","Quién soy","Investigación","Proyectos","Trayectoria","Stack","Contacto"],
+  heroHi:"Hola, soy", role:"Ingeniero & investigador en IA",
+  heroLead:"Construyo desde el <b>modelo de machine learning</b> hasta la interfaz. Hoy: <b>gemelos digitales</b> y alerta temprana en transporte en tiempo real.",
+  scroll:"desplázate →", ctaRes:"Investigación", ctaProj:"Proyectos",
+  aboutK:"quién soy", aboutT:"Del dato a la pantalla",
+  aboutP:"<b>Ingeniero de sistemas</b> y candidato a <b>magíster en IA</b> (U. Distrital). Mitad <b>fullstack</b> (Angular, .NET, React, Spring), mitad <b>machine learning</b>: deep learning, agentes con varios LLMs y MLOps reproducible.",
+  snapH:"en corto",
+  snap:["Fullstack + IA, de punta a punta","Agentes con OpenAI, Claude, Gemini y Ollama","MLOps: Docker y pipelines que sí reproducen","Sistemas geoespaciales de escala nacional","Español nativo · inglés B2"],
+  stats:[{n:4,suf:"+",l:"años construyendo software"},{n:40,suf:"%",pre:"+",l:"más rápido en carga"},{n:30,suf:"%",pre:"−",l:"menos errores"},{n:4,dec:1,l:"promedio / 5.0"}],
+  resK:"lo que investigo", resT:"Investigación",
+  projK:"cosas que hice", projT:"Proyectos",
+  expK:"por dónde he pasado", expT:"Trayectoria",
+  stackK:"con qué construyo", stackT:"Stack", eduT:"Formación",
+  conK:"hablemos", conT:"¿Construimos algo?",
+  conP:"Abierto a roles fullstack, de IA/ML y a colaboraciones de investigación.",
+  vizL:"GTFS-RT · headway", vizR:"● anomalía"
  },
  en:{
-  "nav.about":"Who I am","nav.stack":"Tools","nav.work":"Path","nav.proj":"Projects","nav.research":"Research","nav.contact":"Contact",
-  "hero.hi":"Hey! I'm Carlos 👋","hero.lead":"4+ years building software a lot of people use. My focus now is getting <b>machine learning</b> and <b>agents</b> into production.",
-  "hero.cta1":"View projects","hero.cta2":"Contact","hero.scroll":"↓ keep scrolling",
-  "sticker.1":"remote ✓","sticker.2":"Bogotá, CO","sticker.3":"LSTM · LLMs","sticker.4":"drag me :)",
-  "about.k":"who I am","about.title":"Two heads in one","about.snap":"in short",
-  "about.p1":"I'm a <b>systems engineer</b> and a <b>Master's in AI</b> candidate at Universidad Distrital. One half of me is <span class='mk'>fullstack</span> (Angular, .NET, React, Spring Boot); the other lives in <span class='mk'>machine learning</span>: deep learning with LSTM/GRU, scikit-learn classification and agents wired to several LLMs.",
-  "about.p2":"I like the whole road: from data and model (training, evaluation, MLOps with Docker) to the API and the screen. My thesis is about <b>catching anomalies early</b> in real-time transport data.",
-  "about.s1":"Fullstack + AI, end to end","about.s2":"Agents with OpenAI, Claude, Gemini & Ollama","about.s3":"MLOps: Docker and pipelines that actually reproduce","about.s4":"National-scale geospatial systems","about.s5":"Native Spanish · English B2",
-  "stat.years":"years of experience","stat.speed":"faster load","stat.errors":"fewer errors","stat.gpa":"GPA",
-  "stack.k":"my tools","stack.title":"What I build with","stack.sub":"Filter by area. This is what I use from the screen to the trained model.",
-  "stack.all":"all","stack.f1":"languages","stack.f2":"frontend","stack.f3":"backend","stack.f4":"AI / ML","stack.f5":"data / MLOps",
-  "work.k":"where I've been","work.title":"My path",
-  "proj.k":"things I made","proj.title":"Projects","proj.sub":"From deep-learning digital twins to nationwide cadastral systems.",
-  "research.k":"beyond the code","research.title":"Research & community",
-  "edu.k":"where I studied","edu.title":"Education",
-  "contact.hi":"get in touch","contact.title":"Let's talk.","contact.sub":"Open to fullstack and AI/ML roles, and to research collaborations.","contact.linkedin":"LinkedIn",
-  "footer.note":"made by hand, no templates <b>✺</b> 2026",
-  "rib":["engineering","machine learning","AI agents","research","fullstack","deep learning","real-time data"],
-  "rot":["software","AI systems","agents","interfaces"]
+  dots:["Home","About","Research","Projects","Path","Stack","Contact"],
+  heroHi:"Hi, I'm", role:"Engineer & AI researcher",
+  heroLead:"I build from the <b>machine-learning model</b> to the interface. Now: <b>digital twins</b> and early warning in real-time transit.",
+  scroll:"scroll →", ctaRes:"Research", ctaProj:"Projects",
+  aboutK:"who I am", aboutT:"From data to the screen",
+  aboutP:"<b>Systems engineer</b> and <b>M.Sc. in AI</b> candidate (U. Distrital). Half <b>fullstack</b> (Angular, .NET, React, Spring), half <b>machine learning</b>: deep learning, agents wired to several LLMs and reproducible MLOps.",
+  snapH:"in short",
+  snap:["Fullstack + AI, end to end","Agents with OpenAI, Claude, Gemini & Ollama","MLOps: Docker and pipelines that reproduce","National-scale geospatial systems","Native Spanish · English B2"],
+  stats:[{n:4,suf:"+",l:"years building software"},{n:40,suf:"%",pre:"+",l:"faster load"},{n:30,suf:"%",pre:"−",l:"fewer errors"},{n:4,dec:1,l:"GPA / 5.0"}],
+  resK:"what I research", resT:"Research",
+  projK:"things I made", projT:"Projects",
+  expK:"where I've been", expT:"My path",
+  stackK:"what I build with", stackT:"Stack", eduT:"Education",
+  conK:"let's talk", conT:"Build something?",
+  conP:"Open to fullstack and AI/ML roles, and to research collaborations.",
+  vizL:"GTFS-RT · headway", vizR:"● anomaly"
  }
 };
 
-const TECH=[["lang","Python"],["lang","TypeScript"],["lang","JavaScript"],["lang","C#"],["lang","Java"],["lang","SQL"],["lang","C++"],
-["front","Angular"],["front","React"],["front","Flutter"],["front","Ionic"],["front","RxJS"],["front","NgRx"],
-["back",".NET / ASP.NET Core"],["back","Spring Boot"],["back","Node.js"],["back","FastAPI"],
-["ai","PyTorch"],["ai","TensorFlow / Keras"],["ai","scikit-learn"],["ai","LSTM / GRU"],["ai","LLMs · OpenAI·Claude·Gemini·Ollama"],["ai","LangGraph"],["ai","MCP"],["ai","LoRA / QLoRA"],
-["data","PostgreSQL"],["data","Oracle"],["data","Docker"],["data","Git · CI/CD"],["data","ETL"],["data","AWS / GCP"]];
+const TECH=[["lang","Python"],["lang","TypeScript"],["lang","C#"],["lang","Java"],["lang","SQL"],["lang","C++"],
+["front","Angular"],["front","React"],["front","Flutter"],["front","RxJS / NgRx"],
+["back",".NET / ASP.NET"],["back","Spring Boot"],["back","FastAPI"],["back","Node.js"],
+["ai","PyTorch"],["ai","TensorFlow"],["ai","scikit-learn"],["ai","LSTM / GRU"],["ai","LightGBM"],["ai","LLMs · OpenAI·Claude·Gemini·Ollama"],["ai","LangGraph · MCP"],
+["data","PostgreSQL"],["data","Oracle"],["data","Docker"],["data","Git · CI/CD"],["data","AWS / GCP"]];
 const CC={lang:"c-lang",front:"c-front",back:"c-back",ai:"c-ai",data:"c-data"};
 
 const JOBS=[
- {when:"03/2024 – 05/2026",yr:"2024",rs:"Desarrollador de software",re:"Software developer",org:"IGAC · Bogotá",
-  es:["Construí y mejoré el <b>Sistema Nacional Catastral</b> (Angular, .NET, Oracle), una plataforma geoespacial que se usa en todo el país.","Hice utilidades en <b>Python</b> para automatizar análisis y reportes a partir de los datos del sistema.","Empujé la adopción de <b>Kanban</b> y de entrega continua en el equipo."],
-  en:["Built and improved the <b>National Cadastral System</b> (Angular, .NET, Oracle), a geospatial platform used nationwide.","Built <b>Python</b> tooling to automate analysis and reports from the system's data.","Pushed the team toward <b>Kanban</b> and continuous delivery."]},
- {when:"10/2025 – 04/2026",yr:"2025",rs:"Desarrollador web",re:"Web developer",org:"AFT Solutions SAS · Bogotá",
-  es:["Diseñé interfaces y lógica backend consumiendo <b>APIs REST</b> para conectar plataformas.","Gestioné bases de datos relacionales y no relacionales con control de versiones en Git."],
-  en:["Designed interfaces and backend logic consuming <b>REST APIs</b> to connect platforms.","Managed relational and non-relational databases with proper Git version control."]},
- {when:"03/2023 – 12/2023",yr:"2023",rs:"Desarrollador de software",re:"Software developer",org:"Agencia Catastral de Cundinamarca · Bogotá",
-  es:["Apliqué Scrum y subí la eficiencia del equipo un <b>40%</b>.","Reforcé la seguridad y bajé las vulnerabilidades un <b>30%</b>, con interfaces más usables.","Optimicé el SEO y subí el tráfico orgánico un <b>25%</b>."],
-  en:["Applied Scrum and lifted team efficiency by <b>40%</b>.","Hardened security, cutting vulnerabilities by <b>30%</b>, with more usable interfaces.","Optimized SEO, raising organic traffic by <b>25%</b>."]},
- {when:"05/2022 – 05/2023",yr:"2022",rs:"Auxiliar de ingeniería de software",re:"Software engineering assistant",org:"JORJWEB LTDA · Bogotá",
-  es:["Lideré un <b>CRM empresarial</b> integrando datos desde un programa complejo en C++, mejorando velocidad, seguridad y usabilidad un <b>70%</b>.","Implementé estándares (<b>Git Flow, Conventional Commits</b>) y funciones inclusivas de voz y texto en C++.","Desarrollé funciones en Vue para varios proyectos."],
-  en:["Led an enterprise <b>CRM</b> integrating data from a complex C++ program, improving speed, security and usability by <b>70%</b>.","Set up standards (<b>Git Flow, Conventional Commits</b>) and inclusive voice/text features in C++.","Built Vue features across several projects."]}];
+ {yr:"2022",org:"JORJWEB · Bogotá",rs:"Aux. ing. de software",re:"SW engineering assistant",
+  es:["Lideré un <b>CRM</b> integrando datos de un programa en C++ (+70% velocidad/seguridad).","Implementé Git Flow y Conventional Commits."],
+  en:["Led a <b>CRM</b> integrating data from a C++ program (+70% speed/security).","Set up Git Flow and Conventional Commits."]},
+ {yr:"2023",org:"Agencia Catastral Cund.",rs:"Desarrollador de software",re:"Software developer",
+  es:["Scrum: <b>+40%</b> eficiencia del equipo.","Seguridad: <b>−30%</b> vulnerabilidades.","SEO: <b>+25%</b> tráfico orgánico."],
+  en:["Scrum: <b>+40%</b> team efficiency.","Security: <b>−30%</b> vulnerabilities.","SEO: <b>+25%</b> organic traffic."]},
+ {yr:"2024",org:"IGAC · Bogotá",rs:"Desarrollador de software",re:"Software developer",
+  es:["<b>Sistema Nacional Catastral</b> (Angular, .NET, Oracle), uso nacional.","Utilidades Python para análisis y reportes.","Adopción de Kanban y entrega continua."],
+  en:["<b>National Cadastral System</b> (Angular, .NET, Oracle), nationwide.","Python tooling for analysis & reports.","Drove Kanban and continuous delivery."]},
+ {yr:"2025",org:"AFT Solutions · Bogotá",rs:"Desarrollador web",re:"Web developer",
+  es:["Interfaces y backend consumiendo <b>APIs REST</b>.","Bases relacionales y NoSQL con control de versiones."],
+  en:["Interfaces and backend over <b>REST APIs</b>.","Relational and NoSQL databases with versioning."]}];
 
 const PROJECTS=[
- {big:true,color:"p-terra",no:"01",k:"tesis · deep learning",ke:"thesis · deep learning",
-  t:"Gemelo digital para detectar anomalías",te:"Digital twin for anomaly detection",
-  es:"Un gemelo digital que detecta <b>bus bunching</b>, caídas de velocidad y bloqueos en corredores BRT con horizontes de 5, 10 y 20 minutos. Modelos LSTM/GRU sobre telemetría GTFS-RT en tiempo real, usando la divergencia como señal de alerta.",
-  en:"A digital twin that flags <b>bus bunching</b>, speed drops and blockages on BRT corridors at 5/10/20-min horizons. LSTM/GRU models over real-time GTFS-RT telemetry, using divergence as the warning signal.",
-  st:["Python","PyTorch","LSTM/GRU","GTFS-RT"],viz:true},
- {color:"p-mustard",no:"02",k:"IA · agentes",ke:"AI · agents",t:"Tooling multi-LLM & agentes",te:"Multi-LLM tooling & agents",
-  es:"Herramientas en Python que coordinan <b>OpenAI, Claude, Gemini y Ollama</b> para automatizar extracción y análisis, con integración a APIs externas y resolución automática de fuentes.",
-  en:"Python tools coordinating <b>OpenAI, Claude, Gemini and Ollama</b> to automate extraction and analysis, with external APIs and automatic source resolution.",
+ {k:"IA · agentes",ke:"AI · agents",t:"Tooling multi-LLM",te:"Multi-LLM tooling",
+  es:"Python coordinando <b>OpenAI, Claude, Gemini y Ollama</b> para extracción y análisis con APIs externas.",
+  en:"Python coordinating <b>OpenAI, Claude, Gemini and Ollama</b> for extraction and analysis with external APIs.",
   st:["Python","LangGraph","MCP"]},
- {color:"p-olive",no:"03",k:"hackathon · grafos",ke:"hackathon · graphs",t:"Radar · inteligencia de grafos",te:"Radar · graph intelligence",
-  es:"Plataforma que cruza fuentes públicas para destapar <b>redes ocultas</b>, con resolución de entidades y similaridad por embeddings.",
-  en:"A platform crossing public sources to surface <b>hidden networks</b>, with entity resolution and embedding similarity.",
+ {k:"hackathon · grafos",ke:"hackathon · graphs",t:"Radar · grafos",te:"Radar · graphs",
+  es:"Cruza fuentes públicas para destapar <b>redes ocultas</b> con resolución de entidades y embeddings.",
+  en:"Crosses public sources to surface <b>hidden networks</b> with entity resolution and embeddings.",
   st:["Python","Embeddings"]},
- {color:"p-blush",no:"04",k:"geoespacial · país",ke:"geospatial · nationwide",t:"SNC · Sistema Nacional Catastral",te:"SNC · National Cadastral System",
-  es:"Flujos de radicación, asignación y ejecución por reglas y eventos, más un <b>geovisor</b> con capas, filtros espaciales y mediciones.",
-  en:"Rule- and event-driven filing, assignment and execution flows, plus a <b>geo-viewer</b> with layers, spatial filters and measurements.",
+ {k:"geoespacial · país",ke:"geospatial · nation",t:"SNC catastral",te:"SNC cadastral",
+  es:"Radicación y ejecución por reglas/eventos y un <b>geovisor</b> con capas y filtros espaciales.",
+  en:"Rule/event filing and a <b>geo-viewer</b> with layers and spatial filters.",
   st:["Angular",".NET","Oracle"]},
- {color:"p-terra",no:"05",k:"producto · IA",ke:"product · AI",t:"Moneva & CRM empresarial",te:"Moneva & enterprise CRM",
-  es:"App <b>Moneva</b> con módulos de IA para decidir mejor, y un CRM que integra un programa complejo en C++ con frontend React y backend C#.",
-  en:"<b>Moneva</b> app with AI modules for better decisions, plus a CRM integrating a complex C++ program with a React frontend and C# backend.",
+ {k:"producto · IA",ke:"product · AI",t:"Moneva & CRM",te:"Moneva & CRM",
+  es:"App <b>Moneva</b> con módulos de IA y CRM integrando C++ con React y backend C#.",
+  en:"<b>Moneva</b> app with AI modules and a CRM integrating C++ with React and C# backend.",
   st:["React","C#","Flutter"]},
- {color:"p-mustard",no:"06",k:"ML · investigación",ke:"ML · research",t:"Clasificación · cáncer de mama",te:"Classification · breast cancer",
-  es:"Comparé <b>9 clasificadores</b> (scikit-learn) sobre el dataset Wisconsin, con evaluación reproducible y reporte en formato IEEE.",
-  en:"Compared <b>9 classifiers</b> (scikit-learn) over the Wisconsin dataset, with reproducible evaluation and an IEEE-format report.",
+ {k:"ML · investigación",ke:"ML · research",t:"Cáncer de mama",te:"Breast cancer",
+  es:"Comparé <b>9 clasificadores</b> (scikit-learn) sobre Wisconsin, evaluación reproducible, reporte IEEE.",
+  en:"Compared <b>9 classifiers</b> (scikit-learn) over Wisconsin, reproducible eval, IEEE report.",
   st:["scikit-learn","NumPy"]}];
 
-const RESEARCH=[
- {em:"🎓",t:"Maestría en IA (MCIC)",te:"M.Sc. in AI (MCIC)",
-  meta:"2026 – 2027 · Universidad Distrital",metae:"2026 – 2027 · Universidad Distrital",
-  es:"Maestría en Ciencias de la Información y las Comunicaciones, con énfasis en inteligencia artificial.",
-  en:"Master's in Information & Communication Sciences, focused on artificial intelligence.",
-  pes:["<b>Tesis:</b> detección temprana de anomalías en corredores BRT con un gemelo digital y modelos LSTM/GRU sobre telemetría GTFS-RT en tiempo real.","Énfasis en deep learning y análisis espacio-temporal.","Investigación aplicada y reproducible (prácticas de MLOps)."],
-  pen:["<b>Thesis:</b> early anomaly detection on BRT corridors with a digital twin and LSTM/GRU models over real-time GTFS-RT telemetry.","Focus on deep learning and spatio-temporal analysis.","Applied, reproducible research (MLOps practices)."]},
- {em:"🛰️",t:"Grupo Internet Inteligente",te:"Internet Inteligente group",
-  meta:"Grupo de investigación",metae:"Research group",
-  es:"Miembro del grupo de investigación en ingeniería de software y tecnologías de Internet.",
-  en:"Member of the research group on software engineering and Internet technologies.",
-  pes:["Discusión técnica y revisión de literatura.","Desarrollo de prototipos de investigación aplicada.","Colaboración en proyectos y publicaciones del grupo."],
-  pen:["Technical discussion and literature review.","Building applied-research prototypes.","Collaboration on the group's projects and publications."]},
- {em:"🐧",t:"Líder GLUD Linux",te:"GLUD Linux lead",
-  meta:"Software libre · liderazgo",metae:"Free software · leadership",
-  es:"Lideré el grupo de software libre de la Universidad Distrital.",
-  en:"I led Universidad Distrital's free-software group.",
-  pes:["Organicé eventos nacionales como <b>SLUD</b> y <b>FLISOL</b>.","Administré y configuré servidores Linux para el grupo.","Creé y mantuve la web del evento SLUD 21."],
-  pen:["Organized national events like <b>SLUD</b> and <b>FLISOL</b>.","Administered and configured Linux servers for the group.","Built and maintained the SLUD 21 event website."],
+const PAPER={
+ t:"Predicción de bus bunching con señales de alerta temprana",
+ te:"Predicting bus bunching with early-warning signals",
+ meta:"Mora, Rodríguez & Salcedo · Maestría MCIC, U. Distrital",
+ metae:"Mora, Rodríguez & Salcedo · M.Sc. MCIC, U. Distrital",
+ es:"Marco de <b>Señales de Alerta Temprana</b> sobre un Digital Twin de transporte. ~100M de registros AVL del SF Muni y un LightGBM con features físicas predicen el bunching inminente con partición temporal estricta.",
+ en:"An <b>Early-Warning Signal</b> framework over a transit Digital Twin. ~100M SF Muni AVL records and a physics-informed LightGBM predict imminent bunching under strict temporal hold-out.",
+ metrics:["precisión 0.93","F1 0.55","1.89 ms/registro","horizonte 3 paradas"],
+ metricse:["precision 0.93","F1 0.55","1.89 ms/record","3-stop horizon"]};
+
+const RLIST=[
+ {rt:"Tesis",rte:"Thesis",t:"Gemelo digital de transporte para alerta temprana",te:"Transit digital twin for early warning",
+  es:"Ingiere telemetría <b>GTFS-RT/AVL</b> en tiempo real y dispara alertas antes de que ocurran.",
+  en:"Ingests real-time <b>GTFS-RT/AVL</b> telemetry and raises alerts before they happen."},
+ {rt:"Grupo",rte:"Group",t:"Internet Inteligente",te:"Internet Inteligente",
+  es:"Revisión de literatura y prototipos de investigación aplicada.",
+  en:"Literature review and applied-research prototypes."},
+ {rt:"Comunidad",rte:"Community",t:"Líder GLUD Linux",te:"GLUD Linux lead",
+  es:"Software libre: eventos nacionales (SLUD, FLISOL) y servidores Linux.",
+  en:"Free software: national events (SLUD, FLISOL) and Linux servers.",
   link:"https://slud-xxi.glud.org/",ll:"slud-xxi.glud.org"}];
 
 const EDU=[
- {when:"2026 – 2027",badge:"en curso",be:"in progress",t:"Maestría en Ciencias de la Información y las Comunicaciones",te:"M.Sc. in Information & Communication Sciences",
-  sub:"Universidad Distrital Francisco José de Caldas · énfasis en IA",
-  es:["Tesis: detección temprana de anomalías en corredores BRT con un gemelo digital y modelos LSTM/GRU sobre telemetría GTFS-RT.","Énfasis en machine learning, deep learning e investigación aplicada."],
-  en:["Thesis: early anomaly detection on BRT corridors with a digital twin and LSTM/GRU models over GTFS-RT telemetry.","Focus on machine learning, deep learning and applied research."]},
- {when:"2019 – 2025",t:"Ingeniería de Sistemas",te:"Systems Engineering",sub:"Universidad Distrital Francisco José de Caldas",
-  es:["Promedio: 4.0 / 5.0","Cursos: Inteligencia Artificial, Algoritmos y Estructuras de Datos, Arquitectura de Computadores, Teoría de la Computación."],
-  en:["GPA: 4.0 / 5.0","Coursework: Artificial Intelligence, Algorithms & Data Structures, Computer Architecture, Theory of Computation."]},
- {when:"2019",t:"Técnico en Sistemas de la Información",te:"IT Systems Technician",sub:"Institución Técnica",
-  es:["Graduado con honores.","Cursos: Administración de Bases de Datos SQL, Desarrollo de Software."],
-  en:["Graduated with honors.","Coursework: SQL Database Administration, Software Development."]}];
+ {when:"2026 – 2027",badge:"en curso",be:"in progress",t:"M.Sc. Ciencias de la Información y las Comunicaciones",te:"M.Sc. Information & Communication Sciences",sub:"U. Distrital · énfasis en IA"},
+ {when:"2019 – 2025",t:"Ingeniería de Sistemas",te:"Systems Engineering",sub:"U. Distrital · GPA 4.0 / 5.0"},
+ {when:"2019",t:"Técnico en Sistemas",te:"IT Systems Technician",sub:"Graduado con honores"}];
+
+/* ===================== PIXEL FOX ===================== */
+const FOX=[
+"............##..",
+"..##......######",
+".####.....######",
+".####.....####..",
+"..####....######",
+"...###....#####.",
+"....###########.",
+"...############.",
+"...############.",
+"...############.",
+"...##.##.##.##..",
+"...##.##.##.##..",
+"...##.##.##.##..",
+"....#...#..#..#."];
+function drawFox(cv,blink){
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cols=16,rows=FOX.length;
+  const s=Math.floor(Math.min(W/cols,H/rows)),ox=Math.floor((W-s*cols)/2),oy=Math.floor((H-s*rows)/2);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fbe6d6';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(FOX[r][c]==='#')ctx.fillRect(ox+c*s,oy+r*s,s,s);
+  if(!blink){ctx.fillStyle='#ff2e00';ctx.fillRect(ox+13*s,oy+2*s,s,s);}
+}
 
 /* ===================== RENDER ===================== */
 let lang=localStorage.getItem('lang')||'es';
-const HEROW={es:[["Ingeniero",0],["de",0],["sistemas",0],["e",0],["investigador",0],["en",0],["IA.",1]],
-             en:[["Systems",0],["engineer",0],["and",0],["AI",1],["researcher.",0]]};
-
-function buildHero(){
-  document.getElementById('heroTitle').innerHTML=HEROW[lang]
-    .map(([w,em])=>`<span class="word">${em?`<span class="em">${w}</span>`:w}</span>`).join(' ');
+const $=id=>document.getElementById(id);
+function render(){
+  const t=UI[lang],L=lang;
+  $('heroHi').textContent=t.heroHi;$('heroName').textContent='Carlos Mora';
+  $('heroRole').textContent=t.role;$('heroLead').innerHTML=t.heroLead;
+  $('scrollHint').textContent=t.scroll;$('ctaRes').textContent=t.ctaRes;$('ctaProj').textContent=t.ctaProj;
+  $('aboutK').textContent=t.aboutK;$('aboutT').textContent=t.aboutT;$('aboutP').innerHTML=t.aboutP;
+  $('snapH').textContent=t.snapH;
+  $('snapList').innerHTML=t.snap.map(x=>`<li>${x}</li>`).join('');
+  $('stats').innerHTML=t.stats.map(s=>`<div class="stat"><div class="n" data-count="${s.n}" data-dec="${s.dec||0}" data-pre="${s.pre||''}" data-suf="${s.suf||''}">0</div><div class="l">${s.l}</div></div>`).join('');
+  $('resK').textContent=t.resK;$('resT').textContent=t.resT;
+  const pm=L==='es'?PAPER.metrics:PAPER.metricse;
+  $('paper').innerHTML=`<span class="badge">PAPER · 2026</span><h3>${L==='es'?PAPER.t:PAPER.te}</h3>
+    <div class="meta">${L==='es'?PAPER.meta:PAPER.metae}</div><p>${L==='es'?PAPER.es:PAPER.en}</p>
+    <div class="metrics">${pm.map(m=>`<span>${m}</span>`).join('')}</div>`;
+  $('vizL').textContent=t.vizL;$('vizR').textContent=t.vizR;
+  $('rlist').innerHTML=RLIST.map(r=>`<div class="ritem"><div><span class="rt">${L==='es'?r.rt:r.rte}</span><h4>${L==='es'?r.t:r.te}</h4></div><p>${L==='es'?r.es:r.en}</p>${r.link?`<a href="${r.link}" target="_blank" rel="noopener">↗ ${r.ll}</a>`:''}</div>`).join('');
+  $('projK').textContent=t.projK;$('projT').textContent=t.projT;
+  $('projgrid').innerHTML=PROJECTS.map((p,i)=>`<article class="card c${i}"><div class="ctop"><span>${L==='es'?p.k:p.ke}</span><span>0${i+1}</span></div><div class="cbody"><h3>${L==='es'?p.t:p.te}</h3><p>${L==='es'?p.es:p.en}</p><div class="st">${p.st.map(s=>`<span>${s}</span>`).join('')}</div></div></article>`).join('');
+  $('expK').textContent=t.expK;$('expT').textContent=t.expT;
+  $('exprow').innerHTML=JOBS.map(j=>`<article class="job"><span class="yr">${j.yr}</span><div class="org">${j.org}</div><h3>${L==='es'?j.rs:j.re}</h3><ul>${(L==='es'?j.es:j.en).map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+  $('stackK').textContent=t.stackK;$('stackT').textContent=t.stackT;$('eduT').textContent=t.eduT;
+  $('tags').innerHTML=TECH.map(([c,n])=>`<span class="tag ${CC[c]}"><span class="d"></span>${n}</span>`).join('');
+  $('edu').innerHTML=EDU.map(e=>`<div class="ed"><div class="when">${e.when}${e.badge?`<span class="badge">${L==='es'?e.badge:e.be}</span>`:''}</div><h4>${L==='es'?e.t:e.te}</h4><div class="sub">${e.sub}</div></div>`).join('');
+  $('conK').textContent=t.conK;$('conT').textContent=t.conT;$('conP').textContent=t.conP;
+  $('lgEs').className=L==='es'?'':'';$('langBtn').innerHTML=`<b style="color:${L==='es'?'var(--orange)':'inherit'}">ES</b>/<b style="color:${L==='en'?'var(--orange)':'inherit'}">EN</b>`;
+  document.documentElement.lang=L;
 }
 
-function renderRibbon(){
-  const words=I18N[lang].rib;
-  const html=`<span>${words.join('</span><span>')}</span>`;
-  document.getElementById('rib1').innerHTML=html+html;
+/* ===================== DOT NAV ===================== */
+const N=7;
+const dots=$('dots');
+function buildDots(){
+  dots.innerHTML=UI[lang].dots.map((d,i)=>`<button data-go="${i}"><span>${d}</span></button>`).join('');
 }
 
-function renderDynamic(){
-  const L=lang;
-  document.getElementById('tags').innerHTML=TECH.map(([c,n])=>`<span class="tag ${CC[c]}" data-cat="${c}"><span class="d"></span>${n}</span>`).join('');
-  document.getElementById('tl').innerHTML='<span class="tl-fill"></span>'+JOBS.map(j=>`
-    <article class="job">
-      <div class="when"><span class="yr">${j.yr}</span><span class="range">${j.when}</span><span class="place">${j.org}</span></div>
-      <div><h3>${L==='es'?j.rs:j.re}</h3><ul>${(L==='es'?j.es:j.en).map(x=>`<li>${x}</li>`).join('')}</ul></div>
-    </article>`).join('');
-  document.getElementById('projs').innerHTML=PROJECTS.map(p=>{
-    const k=L==='es'?p.k:p.ke,t=L==='es'?p.t:p.te,b=L==='es'?p.es:p.en;
-    const st=`<div class="st">${p.st.map(s=>`<span>${s}</span>`).join('')}</div>`;
-    const top=`<div class="top"><span class="tag-k">${k}</span><span class="no">${p.no}</span></div>`;
-    if(p.big){
-      return `<article class="proj big ${p.color} reveal a-card">${top}
-        <div class="body"><h3>${t}</h3><p>${b}</p>${st}</div>
-        <div class="art"><canvas class="viz" id="viz" width="560" height="360" aria-hidden="true"></canvas>
-        <div class="viz-cap"><span>GTFS-RT · headway</span><span class="al">● ${L==='es'?'anomalía':'anomaly'}</span></div></div></article>`;
-    }
-    return `<article class="proj ${p.color} reveal a-card">${top}<div class="body"><h3>${t}</h3><p>${b}</p>${st}</div></article>`;
-  }).join('');
-  renderResearch();
-  document.getElementById('edu').innerHTML=EDU.map(e=>{
-    const badge=e.badge?`<br><span class="b">${L==='es'?e.badge:e.be}</span>`:'';
-    return `<div class="ed"><div class="when">${e.when}${badge}</div>
-    <div><h3>${L==='es'?e.t:e.te}</h3><div class="sub">${e.sub}</div>
-    <ul>${(L==='es'?e.es:e.en).map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
-  }).join('');
+/* ===================== STAGE / CAMERA ===================== */
+const hwrap=$('hwrap'),track=$('htrack'),progress=$('progress');
+const panels=[...document.querySelectorAll('.panel')];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let running=false,seen=new Array(N).fill(false),lenis=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function markSeen(i){
+  if(seen[i])return;seen[i]=true;panels[i].classList.add('seen');
+  if(i===1)counters();
+  if(i===2)drawViz();
+}
+function loop(){
+  if(!running)return;
+  const vw=innerWidth;
+  const range=hwrap.offsetHeight-innerHeight;
+  const p=clamp((scrollY-hwrap.offsetTop)/Math.max(range,1),0,1);
+  track.style.transform=`translateX(${-p*(N-1)*vw}px)`;
+  let cur=Math.round(p*(N-1));
+  for(let i=0;i<N;i++){
+    const d=i-p*(N-1),ad=Math.abs(d);
+    panels[i].style.transform=`translateZ(${-ad*240}px) rotateY(${clamp(-d*18,-18,18)}deg)`;
+    panels[i].style.opacity=Math.max(0,1-ad*.6).toFixed(3);
+    panels[i].style.pointerEvents=ad<.5?'auto':'none';
+    if(ad<.55)markSeen(i);
+  }
+  progress.style.width=(p*100)+'%';
+  [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+  requestAnimationFrame(loop);
 }
 
-function applyI18n(){
-  const d=I18N[lang];
-  document.querySelectorAll('[data-i18n]').forEach(el=>{const v=d[el.getAttribute('data-i18n')];if(v!=null)el.textContent=v;});
-  document.querySelectorAll('[data-i18n-html]').forEach(el=>{const v=d[el.getAttribute('data-i18n-html')];if(v!=null)el.innerHTML=v;});
-  document.documentElement.lang=lang;
-  document.querySelector('.lang .es').classList.toggle('a',lang==='es');
-  document.querySelector('.lang .en').classList.toggle('a',lang==='en');
+/* mobile / reduced: reveal via observer */
+let io=null;
+function mobileObserve(){
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)markSeen(panels.indexOf(e.target));}),{threshold:.25});
+  panels.forEach(p=>io.observe(p));
 }
-function setLang(l){lang=l;localStorage.setItem('lang',l);applyI18n();buildHero();litHero();renderRibbon();renderDynamic();observe();counters();drawViz();tlScroll();startRotator();}
-document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='es'?'en':'es'));
 
-/* ===================== timeline: scroll-driven fill + active stages ===================== */
-function tlScroll(){
-  const tl=document.getElementById('tl');if(!tl)return;
-  const fill=tl.querySelector('.tl-fill');const jobs=[...tl.querySelectorAll('.job')];
-  if(!fill||!jobs.length)return;
-  const r=tl.getBoundingClientRect(),mark=innerHeight*0.45;
-  let prog=(mark-r.top)/Math.max(r.height,1);prog=Math.max(0,Math.min(1,prog));
-  fill.style.height=(prog*100)+'%';
-  let act=-1;jobs.forEach((j,i)=>{const jr=j.getBoundingClientRect();if(jr.top+jr.height*0.35<=mark)act=i;});
-  jobs.forEach((j,i)=>j.classList.toggle('active',i<=act));
+function isHoriz(){return matchMedia('(min-width:900px) and (pointer:fine)').matches && !reduce;}
+function setup(){
+  const horiz=isHoriz();
+  document.body.classList.toggle('horiz',horiz);
+  if(horiz){
+    hwrap.style.height=`calc(100vh + ${(N-1)*100}vw)`;
+    if(io)io.disconnect();
+    if(!running){running=true;requestAnimationFrame(loop);}
+  }else{
+    running=false;hwrap.style.height='';track.style.transform='';
+    panels.forEach(p=>{p.style.transform='';p.style.opacity='';p.style.pointerEvents='';});
+    mobileObserve();
+  }
 }
-addEventListener('scroll',tlScroll,{passive:true});
-addEventListener('resize',tlScroll,{passive:true});
 
-/* ===================== HERO reveal + rotator ===================== */
-function litHero(){const h=document.getElementById('hero');
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('lit');return;}
-  document.querySelectorAll('#heroTitle .word').forEach((w,i)=>w.style.transitionDelay=(i*70)+'ms');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.add('lit')));}
-
-/* ===================== STACK filter ===================== */
-document.getElementById('filters').addEventListener('click',e=>{
-  const c=e.target.closest('.chip');if(!c)return;
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');
-  const cat=c.dataset.cat;
-  document.querySelectorAll('.tag').forEach(t=>{(cat==='all'||t.dataset.cat===cat)?t.removeAttribute('data-dim'):t.setAttribute('data-dim','');});
+/* jump to panel */
+function goTo(i){
+  if(isHoriz()){
+    const range=hwrap.offsetHeight-innerHeight;
+    const y=hwrap.offsetTop+(i/(N-1))*range;
+    lenis?lenis.scrollTo(y):scrollTo({top:y,behavior:'smooth'});
+  }else{
+    panels[i].scrollIntoView({behavior:'smooth'});
+  }
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();goTo(+g.dataset.go);}
 });
+$('markHome').addEventListener('click',e=>{e.preventDefault();goTo(0);});
 
-/* ===================== research tabs ===================== */
-let curTab=0;
-function renderResearch(){
-  const L=lang;
-  document.getElementById('tablist').innerHTML=RESEARCH.map((r,i)=>
-    `<button class="tab${i===curTab?' active':''}" role="tab" aria-selected="${i===curTab}" data-i="${i}"><span class="em">${r.em}</span>${L==='es'?r.t:r.te}</button>`).join('');
-  showPanel(curTab,false);
-}
-function showPanel(i,anim=true){
-  curTab=i;const L=lang,r=RESEARCH[i],p=document.getElementById('tabpanel');
-  document.querySelectorAll('#tablist .tab').forEach((b,j)=>{const a=j===i;b.classList.toggle('active',a);b.setAttribute('aria-selected',a);});
-  p.innerHTML=`<div class="meta">${L==='es'?r.meta:r.metae}</div><h3>${L==='es'?r.t:r.te}</h3>
-    <p>${L==='es'?r.es:r.en}</p>
-    <ul>${(L==='es'?r.pes:r.pen).map(x=>`<li>${x}</li>`).join('')}</ul>
-    ${r.link?`<a href="${r.link}" target="_blank" rel="noopener">↗ ${r.ll}</a>`:''}`;
-  if(anim && !matchMedia('(prefers-reduced-motion:reduce)').matches){p.classList.remove('panel-in');void p.offsetWidth;p.classList.add('panel-in');}
-}
-document.getElementById('tablist').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showPanel(+b.dataset.i);});
-
-/* ===================== reveal ===================== */
-let ro;
-function observe(){
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if(reduce){document.querySelectorAll('.reveal').forEach(e=>e.classList.add('in'));
-    document.querySelectorAll('.stagger>*').forEach(e=>e.classList.add('in-c'));return;}
-  if(ro)ro.disconnect();
-  ro=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target);}}),{rootMargin:'0px 0px -10% 0px',threshold:.06});
-  document.querySelectorAll('.reveal').forEach(e=>{if(!e.classList.contains('in'))ro.observe(e);});
-  document.querySelectorAll('.stagger').forEach(g=>{const kids=[...g.children];
-    const o=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){kids.forEach((k,i)=>setTimeout(()=>k.classList.add('in-c'),i*60));o.disconnect();}}),{threshold:.05});o.observe(g);});
-}
-
-/* ===================== counters ===================== */
+/* ===================== COUNTERS ===================== */
 function counters(){
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   document.querySelectorAll('[data-count]').forEach(el=>{
-    const tgt=parseFloat(el.dataset.count),dec=parseInt(el.dataset.decimals||0),pre=el.dataset.prefix||'',suf=el.dataset.suffix||'';
-    const u=el.querySelector('.u')?el.querySelector('.u').outerHTML:'';
-    const f=v=>pre+v.toFixed(dec)+u+suf;
-    if(reduce){el.innerHTML=f(tgt);return;}
-    const o=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
-      const t0=performance.now();(function tick(now){const p=Math.min((now-t0)/1300,1),e=1-Math.pow(1-p,4);
-        el.innerHTML=f(tgt*e);if(p<1)requestAnimationFrame(tick);else el.innerHTML=f(tgt);})(t0);o.disconnect();}}),{threshold:.6});
-    o.observe(el);
+    const tgt=parseFloat(el.dataset.count),dec=+el.dataset.dec,pre=el.dataset.pre,suf=el.dataset.suf;
+    const f=v=>pre+v.toFixed(dec)+suf;
+    if(reduce){el.textContent=f(tgt);return;}
+    const t0=performance.now();
+    (function tick(now){const k=Math.min((now-t0)/1100,1),e=1-Math.pow(1-k,4);
+      el.textContent=f(tgt*e);if(k<1)requestAnimationFrame(tick);else el.textContent=f(tgt);})(t0);
   });
 }
 
-/* ===================== rotator (kinetic word, optional flourish) ===================== */
-let rotTimer;
-function startRotator(){clearInterval(rotTimer);} // headline is static+staggered; rotator reserved, kept simple
-
-/* ===================== nav ===================== */
-const nav=document.getElementById('nav');
-addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
-const navMap={};document.querySelectorAll('.nav-links a').forEach(a=>navMap[a.getAttribute('href').slice(1)]=a);
-const ao=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){
-  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
-  const a=navMap[en.target.id];if(a)a.classList.add('active');}}),{rootMargin:'-45% 0px -50% 0px'});
-['about','stack','work','projects','research','contact'].forEach(id=>{const s=document.getElementById(id);if(s)ao.observe(s);});
-const burger=document.getElementById('burger');
-burger.addEventListener('click',()=>{const o=nav.classList.toggle('open');burger.setAttribute('aria-expanded',o);});
-document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');burger.setAttribute('aria-expanded',false);}));
-
-/* ===================== cursor sticker (desktop) ===================== */
-const cur=document.querySelector('.cursor');
-if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-  let gx=innerWidth/2,gy=innerHeight/2,cx=gx,cy=gy,raf;
-  addEventListener('pointermove',e=>{gx=e.clientX;gy=e.clientY;cur.classList.add('on');
-    cur.classList.toggle('hot',!!e.target.closest('a,button,.tab,.tag,.proj'));
-    if(!raf)raf=requestAnimationFrame(loop);});
-  function loop(){cx+=(gx-cx)*.2;cy+=(gy-cy)*.2;cur.style.transform=`translate(${cx}px,${cy}px)`;
-    if(Math.abs(gx-cx)>.4||Math.abs(gy-cy)>.4){raf=requestAnimationFrame(loop);}else raf=null;}
-}
-
-/* ===================== draggable stickers ===================== */
-function makeDraggable(el){
-  let sx,sy,ox=0,oy=0,cur=getRot(el);
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;
-    const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);ox=m.m41;oy=m.m42;el.style.zIndex=99;});
-  el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;
-    el.style.transform=`translate(${ox+e.clientX-sx}px,${oy+e.clientY-sy}px) rotate(${cur}deg)`;});
-  el.addEventListener('pointerup',e=>el.releasePointerCapture(e.pointerId));
-}
-function getRot(el){const m=getComputedStyle(el).transform;if(m==='none')return 0;
-  const v=m.match(/matrix\(([^)]+)\)/);if(!v)return 0;const p=v[1].split(',');return Math.round(Math.atan2(+p[1],+p[0])*180/Math.PI);}
-document.querySelectorAll('.sticker').forEach(makeDraggable);
-
-/* ===================== thesis viz (full by default; motion = pulse) ===================== */
+/* ===================== THESIS VIZ ===================== */
 let vizRaf;
 function drawViz(){
-  const cv=document.getElementById('viz');if(!cv)return;
-  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,pad=20;
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const N=72,data=[];
-  for(let i=0;i<N;i++){let v=H*0.5+Math.sin(i/5)*18+(Math.random()-.5)*11;if(i>=47&&i<=55)v-=(1-Math.abs(i-51)/4.5)*110;data.push(v);}
-  const x=i=>pad+i*(W-2*pad)/(N-1);let t=0;
-  const pro=document.documentElement.dataset.theme==='pro';
-  const gold=pro?'#7aa7ff':'#f0c060', goldRGB=pro?'122,167,255':'240,192,96';
-  const markC=pro?'#9cc0ff':'#e07a55', markRGB=pro?'120,150,235':'224,122,85';
-  function frame(){
+  const cv=$('viz');if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,pad=18,Np=72,data=[];
+  for(let i=0;i<Np;i++){let v=H*.5+Math.sin(i/5)*16+(Math.random()-.5)*9;if(i>=47&&i<=55)v-=(1-Math.abs(i-51)/4.5)*100;data.push(v);}
+  const x=i=>pad+i*(W-2*pad)/(Np-1);let t=0;
+  cancelAnimationFrame(vizRaf);
+  (function frame(){
     ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+    ctx.strokeStyle='rgba(251,230,214,.08)';ctx.lineWidth=1;
     for(let g=1;g<4;g++){const y=pad+g*(H-2*pad)/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(x(0),data[0]);for(let i=1;i<N;i++)ctx.lineTo(x(i),data[i]);
-    ctx.lineTo(x(N-1),H-pad);ctx.lineTo(x(0),H-pad);ctx.closePath();
-    const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${goldRGB},.30)`);gr.addColorStop(1,`rgba(${goldRGB},0)`);ctx.fillStyle=gr;ctx.fill();
-    ctx.beginPath();ctx.moveTo(x(0),data[0]);for(let i=1;i<N;i++)ctx.lineTo(x(i),data[i]);
-    ctx.strokeStyle=gold;ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x(0),data[0]);for(let i=1;i<Np;i++)ctx.lineTo(x(i),data[i]);
+    ctx.lineTo(x(Np-1),H-pad);ctx.lineTo(x(0),H-pad);ctx.closePath();
+    const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(255,106,0,.35)');gr.addColorStop(1,'rgba(255,106,0,0)');ctx.fillStyle=gr;ctx.fill();
+    ctx.beginPath();ctx.moveTo(x(0),data[0]);for(let i=1;i<Np;i++)ctx.lineTo(x(i),data[i]);
+    ctx.strokeStyle='#fbe6d6';ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.stroke();
     const ax=x(51),ay=data[51];
-    ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(ax,ay+8);ctx.lineTo(ax,H-pad);ctx.strokeStyle=`rgba(${markRGB},.5)`;ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
-    ctx.beginPath();ctx.arc(ax,ay,5,0,7);ctx.fillStyle=markC;ctx.fill();
-    ctx.beginPath();ctx.arc(ax,ay,8+(reduce?0:(Math.sin(t/12)+1)*5),0,7);ctx.strokeStyle=`rgba(${markRGB},.6)`;ctx.lineWidth=2;ctx.stroke();
+    ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(ax,ay+8);ctx.lineTo(ax,H-pad);ctx.strokeStyle='rgba(255,106,0,.55)';ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(ax,ay,5,0,7);ctx.fillStyle='#ff6a00';ctx.fill();
+    ctx.beginPath();ctx.arc(ax,ay,8+(reduce?0:(Math.sin(t/12)+1)*5),0,7);ctx.strokeStyle='rgba(255,106,0,.6)';ctx.lineWidth=2;ctx.stroke();
     t++;if(!reduce)vizRaf=requestAnimationFrame(frame);
-  }
-  cancelAnimationFrame(vizRaf);t=0;frame();
+  })();
 }
 
-/* ===================== boot ===================== */
-applyI18n();buildHero();renderRibbon();renderDynamic();observe();counters();drawViz();tlScroll();
-litHero();
-addEventListener('load',()=>{litHero();drawViz();tlScroll();});
+/* ===================== HERO FOX (blink + breathe + tilt) ===================== */
+const heroFox=$('heroFox'),foxWrap=$('foxWrap');
+function bootFox(){
+  drawFox(heroFox,false);drawFox($('markFox'),false);
+  if(!reduce){
+    setInterval(()=>{drawFox(heroFox,true);setTimeout(()=>drawFox(heroFox,false),140);},3200);
+    if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+      addEventListener('pointermove',e=>{
+        const rx=(e.clientY/innerHeight-.5)*-14,ry=(e.clientX/innerWidth-.5)*16;
+        foxWrap.style.transform=`perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      },{passive:true});
+    }
+  }
+}
+
+/* ===================== LANG ===================== */
+$('langBtn').addEventListener('click',()=>{
+  lang=lang==='es'?'en':'es';localStorage.setItem('lang',lang);
+  render();buildDots();
+  seen.forEach((s,i)=>{if(s)panels[i].classList.add('seen');});
+  counters();drawViz();
+});
+$('liBtn').setAttribute('href','#'); /* TODO Carlos: URL real de LinkedIn */
+
+/* ===================== BOOT ===================== */
+$('year').textContent=new Date().getFullYear();
+render();buildDots();bootFox();setup();
+addEventListener('resize',()=>{setup();},{passive:true});
 </script>
 
 <script type="module">
 import Lenis from 'https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.mjs';
-
-/* ---------------- Lenis smooth scroll ---------------- */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  const lenis = new Lenis({ duration:1.1, lerp:0.1, smoothWheel:true, wheelMultiplier:1 });
-  function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+  const l=new Lenis({duration:1.05,lerp:.1,smoothWheel:true,wheelMultiplier:1.1});
+  window.lenis=l;
+  function raf(t){l.raf(t);requestAnimationFrame(raf);}
   requestAnimationFrame(raf);
-  document.querySelectorAll('a[href^="#"]').forEach(a=>{
-    a.addEventListener('click',e=>{
-      const id=a.getAttribute('href'); if(!id||id.length<2) return;
-      const el=document.querySelector(id); if(!el) return;
-      e.preventDefault();
-      lenis.scrollTo(el,{offset:-72});
-      const nav=document.getElementById('nav'); if(nav) nav.classList.remove('open');
-    });
-  });
 }
 </script>
 </body>
