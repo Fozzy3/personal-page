@@ -65,3 +65,4 @@ Luego, cada push a `main` ejecuta el workflow y publica `public/`.
 - El sitio usa Google Fonts (Gloock + Hanken Grotesk); el `Content-Security-Policy` de
   `_headers` ya los permite.
 - Respeta `prefers-reduced-motion` y es accesible (contraste AA).
+# personal-page
